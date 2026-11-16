@@ -2,23 +2,33 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import User from "../models/user.model.js";
 
-// =========================
-// SIGN UP
-// =========================
 export const signup = async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
-    // Check required fields
-    if (!name || !email || !password) {
+    // Validate required fields
+    if (!name?.trim() || !email?.trim() || !password) {
       return res.status(400).json({
         success: false,
         message: "All fields are required",
       });
     }
 
-    // Check if user already exists
-    const existingUser = await User.findOne({ email });
+    // Validate password length
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 6 characters long",
+      });
+    }
+
+    // Normalize email
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Check whether user already exists
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+    });
 
     if (existingUser) {
       return res.status(409).json({
@@ -30,11 +40,12 @@ export const signup = async (req, res) => {
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create user
+    // Create user with default user role
     const user = await User.create({
-      name,
-      email,
+      name: name.trim(),
+      email: normalizedEmail,
       password: hashedPassword,
+      role: "user",
     });
 
     return res.status(201).json({
@@ -44,14 +55,23 @@ export const signup = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        role: user.role,
       },
     });
   } catch (error) {
     console.error("Signup Error:", error);
 
+    // Handle duplicate email race condition
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "User already exists with this email",
+      });
+    }
+
     return res.status(500).json({
       success: false,
-      message:error.message,
+      message: "Internal server error",
     });
   }
 };
@@ -116,3 +136,5 @@ export const login = async (req, res) => {
     });
   }
 };
+
+

@@ -1,30 +1,7 @@
 
 import Order from "../models/order.model.js";
 
-/*
-  GET ALL ORDERS OF LOGGED-IN USER
-  GET /api/orders
-*/
-export const getOrders = async (req, res) => {
-  try {
-    const userId = req.userId;
 
-    const orders = await Order.find({ userId })
-      .sort({ createdAt: -1 });
-
-    return res.status(200).json({
-      success: true,
-      orders,
-    });
-  } catch (error) {
-    console.error("Get Orders Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Unable to fetch orders",
-    });
-  }
-};
 
 
 /*
@@ -61,3 +38,32 @@ export const getOrderById = async (req, res) => {
     });
   }
 }
+
+
+
+
+/*
+  GET ALL ORDERS OF LOGGED-IN USER
+  GET /api/orders
+*/
+export const getOrders = async (req, res) => {
+  try {
+    const userId = req.userId;
+
+    const orders = await Order.find({ userId })
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      orders,
+    });
+  } catch (error) {
+    console.error("Get Orders Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to fetch orders",
+    });
+  }
+};
+

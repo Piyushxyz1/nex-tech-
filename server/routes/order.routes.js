@@ -8,12 +8,15 @@ import {
 
 import auth from "../middleware/auth.js";
 
+
 const router = express.Router();
 
 /*
   Get all orders of logged-in user
 */
 router.get("/", auth, getOrders);
+
+
 
 /*
   Get single order

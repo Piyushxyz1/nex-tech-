@@ -1,9 +1,9 @@
 
 import jwt from "jsonwebtoken";
+import User from "../models/user.model.js";
 
-const auth = (req, res, next) => {
+const auth = async (req, res, next) => {
   try {
-    // Get token from request headers
     const token = req.headers.token;
 
     if (!token) {
@@ -13,19 +13,42 @@ const auth = (req, res, next) => {
       });
     }
 
-    // Verify token
+    // Verify JWT
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // Store user id in request
-    req.userId = decoded.userId;
+    // Fetch actual user from MongoDB
+    const user = await User.findById(decoded.userId).select(
+      "-password"
+    );
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "User not found. Please log in again.",
+      });
+    }
+
+    // Attach authenticated user to request
+    req.user = user;
+    req.userId = user._id.toString();
 
     next();
   } catch (error) {
-    console.error("Auth Error:", error);
+    if (
+      error.name === "JsonWebTokenError" ||
+      error.name === "TokenExpiredError"
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired token.",
+      });
+    }
 
-    return res.status(401).json({
+    console.error("Authentication Error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: "Invalid or expired token",
+      message: "Authentication failed.",
     });
   }
 };

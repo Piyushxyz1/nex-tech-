@@ -6,6 +6,8 @@ import cartRoutes from "./routes/cart.routes.js"
 import orderRoutes from "./routes/order.routes.js"
 import connectDB from "./database/db.js";
 import cors from "cors"
+import adminRouter from "./routes/admin.routes.js";
+import productRoutes from "./routes/product.routes.js";
 
 configDotenv()
 
@@ -25,6 +27,8 @@ app.use("/api", authRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/products", productRoutes);
+app.use('/api/admin',adminRouter)
 
 app.listen(PORT, "0.0.0.0", async () => {
   try {

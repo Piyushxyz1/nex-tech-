@@ -1,0 +1,50 @@
+
+@baseUrl = http://localhost:8000
+@adminToken =eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2YWY3ZmIyNzAzMmZjYzg0MDEzODI2MDciLCJpYXQiOjE3OTQ2MzgxNjUsImV4cCI6MTc5NTI0Mjk2NX0.Npq8x3HusZW9nivIEMQlSu-Cz4c_6lTw3jeaBGAavok
+@userToken = YOUR_NORMAL_USER_JWT_TOKEN
+
+### 1. Test admin access (Expected: 200 OK)
+GET {{baseUrl}}/api/admin/test
+token: {{adminToken}}
+
+# ### 2. Test normal user access (Expected: 403 Forbidden)
+# GET {{baseUrl}}/api/admin/test
+# token: {{userToken}}
+
+# ### 3. Test without authentication (Expected: 401 Unauthorized)
+# GET {{baseUrl}}/api/admin/test
+
+# ###
+
+### 3. Create product (Admin only)
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+token: {{adminToken}}
+
+{
+  "name": "Nexora Test Laptop",
+  "category": "Laptop",
+  "brand": "Nexora",
+  "price": 59999,
+  "stock": 10,
+  "image": "/images/test-laptop.jpg",
+  "description": "Test product for Nexora admin dashboard."
+}
+
+
+
+### 4. Update product (Admin only)
+PUT {{baseUrl}}/api/products/6af809d4ad00b8f902c0ba19
+Content-Type: application/json
+token: {{adminToken}}
+
+{
+  "price": 64233,
+  "stock": 15
+}
+
+
+
+### 5. Delete product (Admin only)
+DELETE {{baseUrl}}/api/products/6af809d4ad00b8f902c0ba19
+token: {{adminToken}}
