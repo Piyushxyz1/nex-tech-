@@ -32,7 +32,7 @@
 
 .product-page-header {
   max-width: 1400px;
-  margin: 0 auto 48px;
+  margin: 0 auto 3rem;
 
   display: flex;
   align-items: flex-end;
@@ -51,7 +51,7 @@
   color: #5caaff;
 
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
 
   letter-spacing: 3px;
   text-transform: uppercase;
@@ -65,7 +65,7 @@
   font-size: clamp(42px, 5vw, 72px);
   line-height: 0.95;
 
-  font-weight: 650;
+  font-weight: 600;
 
   letter-spacing: -3.5px;
 }
@@ -387,7 +387,7 @@
   color: #75b7ff;
 
   font-size: 7px;
-  font-weight: 700;
+  font-weight: 600;
 
   letter-spacing: 1.7px;
 
@@ -473,7 +473,7 @@
   color: #657284;
 
   font-size: 8px;
-  font-weight: 700;
+  font-weight: 600;
 
   letter-spacing: 1.5px;
 
@@ -496,12 +496,12 @@
    PRODUCT NAME
 ========================================================= */
 
-.product-card-content h2 {
+.product-card-title  {
   margin: 0;
 
   color: #f2f5f9;
 
-  font-size: 16px;
+  font-size: 16px  !important;
 
   line-height: 1.35;
 
@@ -632,7 +632,7 @@
 .products-bottom {
   max-width: 1400px;
 
-  margin: 48px auto 0;
+  margin: 3rem auto 0;
 
   padding: 21px 23px;
 

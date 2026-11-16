@@ -622,7 +622,7 @@ img {
 
   font-size: 0.65rem;
 
-  font-weight: 700;
+  font-weight: 600;
 
   letter-spacing: 2px;
 }
@@ -1471,7 +1471,7 @@ img {
 
   font-size: 0.7rem;
 
-  font-weight: 700;
+  font-weight: 600;
 
   letter-spacing: 1.5px;
 
@@ -1581,7 +1581,7 @@ img {
 .accessories-header h2 span {
   color: #0672ce;
 
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .accessories-header p {
@@ -2452,7 +2452,7 @@ img {
     font-size:
       clamp(
         2.5rem,
-        10vw,
+        5vw,
         3.5rem
       );
   }

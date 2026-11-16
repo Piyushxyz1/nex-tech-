@@ -11,15 +11,8 @@ const IntroSection = () => {
       <div className="intro-overlay-bottom" />
 
       {/* Content */}
-      <motion.div
+      <div
         className="intro-content"
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{
-          duration: 0.8,
-          delay: 0.3,
-        }}
       >
         <span className="small-heading">nexora TECHNOLOGIES</span>
 
@@ -32,7 +25,7 @@ const IntroSection = () => {
           From everyday productivity to extraordinary performance, discover
           technology designed around the way you live, work and create.
         </p>
-      </motion.div>
+      </div>
     </section>
   );
 };

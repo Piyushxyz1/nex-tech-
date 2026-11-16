@@ -54,7 +54,7 @@ const ProductCard = ({ product }) => {
                     </div>
                 </div>
 
-                <h2>{product.name}</h2>
+                <h2 className="product-card-title">{product.name}</h2>
 
                 <p className="product-brand">
                     {product.brand} Technology

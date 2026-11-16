@@ -73,8 +73,7 @@ const CenterSlider = () => {
     <section className="center-slider-section">
       <div className="center-slider-heading">
         <span>DISCOVER WHAT'S POSSIBLE</span>
-        <h2>Technology that moves you forward.</h2>
-        <p>Explore performance, design and innovation in every detail.</p>
+        <h2>Explore performance, design and innovation in every detail.</h2>
       </div>
 
       <div className="center-slider">

@@ -95,12 +95,12 @@ button {
   margin-bottom: 9px;
   color: #303b46;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .login-card input {
   width: 100%;
-  height: 48px;
+  height: 3rem;
   margin-bottom: 22px;
   padding: 0 14px;
   color: #17212b;
@@ -125,7 +125,7 @@ button {
 }
 
 .password-field input {
-  padding-right: 48px;
+  padding-right: 3rem;
 }
 
 .password-field button {
@@ -159,7 +159,7 @@ button {
   border: none;
   border-radius: 9px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   transition: background 0.2s, transform 0.2s;
 }
 
@@ -235,7 +235,7 @@ button {
   margin-bottom: 16px;
   color: #a1a8b0;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 1.5px;
 }
 
@@ -332,7 +332,7 @@ button {
   color: #fff;
   background: #087e75;
   border-radius: 50%;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .dashboard-content {
@@ -432,7 +432,7 @@ button {
   border: none;
   border-radius: 8px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .add-product-button:hover {
@@ -499,7 +499,7 @@ button {
   background: #fafbfc;
   border-bottom: 1px solid #edf0f2;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -523,8 +523,8 @@ button {
 }
 
 .product-info img {
-  width: 48px;
-  height: 48px;
+  width: 3rem;
+  height: 3rem;
   object-fit: contain;
   padding: 4px;
   background: #f7f8f9;
@@ -553,17 +553,17 @@ button {
 
 .product-price {
   color: #26323d !important;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .stock-in {
   color: #087e75;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .stock-out {
   color: #dc4242;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .status-active,
@@ -572,7 +572,7 @@ button {
   padding: 6px 10px;
   border-radius: 20px;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .status-active {
@@ -713,7 +713,7 @@ button {
 .empty-products h3 {
   color: #1e293b;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   margin: 0;
 }
 
@@ -741,7 +741,7 @@ button {
   background: #f8fafc;
   color: #64748b;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   white-space: nowrap;
@@ -761,7 +761,7 @@ button {
 }
 
 .products-table td:first-child {
-  font-weight: 700;
+  font-weight: 600;
   color: #0f172a;
 }
 
@@ -775,7 +775,7 @@ button {
   background: #f1f5f9;
   color: #475569;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: capitalize;
   white-space: nowrap;
 }
