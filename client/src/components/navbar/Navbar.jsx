@@ -1,7 +1,6 @@
 import { useState } from "react";
 import "./navbar.css";
-
-import products from "../../assets/productStore/searchItems";
+import useProducts from "../../hooks/useProducts";
 import useCart from "../../hooks/useCart";
 
 import {
@@ -19,7 +18,9 @@ import { useDispatch, useSelector } from "react-redux";
 
 import { logout } from "../../redux/authSlice";
 
+
 const Navbar = () => {
+  const {products} = useProducts()
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
 

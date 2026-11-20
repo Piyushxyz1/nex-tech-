@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import useCart from "../../hooks/useCart";
-import { useSelector,useDispatch } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import axios from "axios";
-import { API_URL } from "../../config/api";
+import useProducts from "../../hooks/useProducts";
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,23 +15,20 @@ import {
   PackageCheck,
   Check,
 } from "lucide-react";
-
-import products from "../../assets/productStore/searchItems";
 import "./productDetails.css";
 import { toast } from "react-toastify";
-
 import { setCart } from "../../redux/cartSlice";
 
-import { productGalleryImages } from "../../assets/productStore/searchItems";
-
+const API_URL = import.meta.env.VITE_API_URL || "";
 
 const ProductDetails = () => {
+  const { products = [] } = useProducts();
   const { id } = useParams();
   const navigate = useNavigate();
   const { token, isAuthenticated } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
-  const cartItems = useSelector((state) => state.cart.items || []);
   const [selectedImage, setSelectedImage] = useState("");
+  const { addItemToCart } = useCart();
 
   useEffect(() => {
     window.scrollTo({
@@ -41,33 +38,30 @@ const ProductDetails = () => {
     setSelectedImage("");
   }, [id]);
 
-  // Find product according to URL id
-  const product = products.find((item) => item.id === Number(id));
+  // Match URL param against MongoDB _id (or legacyId if used)
+  const product = products.find(
+    (item) => item._id?.toString() === id || item.legacyId?.toString() === id,
+  );
 
-
-  // INVALID PRODUCT
-
-
-  const { addItemToCart } = useCart();
-
-  const buyNow = async (product) => {
-
-
+  const buyNow = async (selectedProduct) => {
     if (!isAuthenticated || !token) {
       toast.error("You must be logged in to continue");
       return;
     }
 
     try {
+      console.log("Selected Product:", selectedProduct);
+      console.log("MongoDB ID:", selectedProduct?._id);
+      console.log("ID Type:", typeof selectedProduct?._id);
       const response = await axios.post(
         `${API_URL}/api/cart/add`,
         {
-          id: product.id,
-          name: product.name,
-          price: product.price,
-          image: product.image,
-          category: product.category,
-          brand: product.brand,
+          id: selectedProduct._id.toString(),
+          name: selectedProduct.name,
+          price: selectedProduct.price,
+          image: selectedProduct.image,
+          category: selectedProduct.category,
+          brand: selectedProduct.brand,
         },
         {
           headers: {
@@ -78,12 +72,10 @@ const ProductDetails = () => {
 
       if (response.data.success) {
         dispatch(setCart(response.data.cart || []));
-
         navigate("/cart");
       }
     } catch (error) {
       console.error("Add Cart Error:", error);
-
       toast.error(
         error.response?.data?.message || "Unable to add item to cart",
       );
@@ -95,14 +87,11 @@ const ProductDetails = () => {
       <section className="product-details-page product-not-found">
         <div className="not-found-content">
           <span>404</span>
-
           <h1>Product Not Found</h1>
-
           <p>
             The product you are looking for does not exist or may have been
             removed.
           </p>
-
           <button onClick={() => navigate("/products")}>
             <ArrowLeft size={17} />
             Back to Products
@@ -112,48 +101,43 @@ const ProductDetails = () => {
     );
   }
 
-  // ============================
-  // RELATED PRODUCTS
-  // ============================
+  const currentId = product._id?.toString();
 
+  // Related active products in the same category
   const relatedProducts = products
     .filter(
-      (item) => item.category === product.category && item.id !== product.id,
+      (item) =>
+        item.category === product.category &&
+        item.isActive !== false &&
+        item._id?.toString() !== currentId,
     )
     .slice(0, 4);
 
-  // ============================
-  // STOCK STATUS
-  // ============================
-
   const isInStock = product.stock > 0;
+
+  // Combine primary image with product.galleryImages from the schema
+  const allImages = [
+    product.image,
+    ...(Array.isArray(product.galleryImages) ? product.galleryImages : []),
+  ].filter((image, index, arr) => image && arr.indexOf(image) === index);
 
   return (
     <section className="product-details-page">
-      {/* =====================================================
-          TOP NAVIGATION
-      ===================================================== */}
-
       <div className="product-details-top">
         <button className="back-products" onClick={() => navigate("/products")}>
           <ArrowLeft size={17} />
           Back to Products
         </button>
 
-        <span className="product-id">PRODUCT ID #{product.id}</span>
+        <span className="product-id">
+          PRODUCT ID #{product.legacyId ?? currentId}
+        </span>
       </div>
 
-      {/* =====================================================
-          MAIN PRODUCT SECTION
-      ===================================================== */}
-
       <div className="product-details-main">
-        {/* ================= IMAGE ================= */}
-
         <div className="product-details-image-section">
           <div className="details-image-badge">NEXORA</div>
 
-          {/* PRODUCT IMAGE GALLERY */}
           <div
             className="product-image-gallery"
             style={{
@@ -174,45 +158,43 @@ const ProductDetails = () => {
                 width: "70px",
               }}
             >
-              {[product.image, ...(productGalleryImages[product.category] || [])]
-                .filter((image, index, images) => image && images.indexOf(image) === index)
-                .map((image, index) => (
-                  <button
-                    type="button"
-                    key={image}
-                    onClick={() => setSelectedImage(image)}
-                    aria-label={`View product image ${index + 1}`}
-                    aria-pressed={(selectedImage || product.image) === image}
+              {allImages.map((image, index) => (
+                <button
+                  type="button"
+                  key={image}
+                  onClick={() => setSelectedImage(image)}
+                  aria-label={`View product image ${index + 1}`}
+                  aria-pressed={(selectedImage || product.image) === image}
+                  style={{
+                    width: "70px",
+                    height: "66px",
+                    padding: "4px",
+                    borderRadius: "6px",
+                    border:
+                      (selectedImage || product.image) === image
+                        ? "2px solid #2563eb"
+                        : "1px solid #d1d5db",
+                    background: "#ffffff",
+                    cursor: "pointer",
+                    overflow: "hidden",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <img
+                    src={image}
+                    alt={`${product.name} view ${index + 1}`}
+                    loading="lazy"
                     style={{
-                      width: "70px",
-                      height: "66px",
-                      padding: "4px",
-                      borderRadius: "6px",
-                      border:
-                        (selectedImage || product.image) === image
-                          ? "2px solid #2563eb"
-                          : "1px solid #d1d5db",
-                      background: "#ffffff",
-                      cursor: "pointer",
-                      overflow: "hidden",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
+                      display: "block",
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "contain",
                     }}
-                  >
-                    <img
-                      src={image}
-                      alt={`${product.name} view ${index + 1}`}
-                      loading="lazy"
-                      style={{
-                        display: "block",
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "contain",
-                      }}
-                    />
-                  </button>
-                ))}
+                  />
+                </button>
+              ))}
             </div>
 
             <div
@@ -239,11 +221,7 @@ const ProductDetails = () => {
               />
             </div>
           </div>
-
-          {/* <div className="image-category">{product.category}</div> */}
         </div>
-
-        {/* ================= PRODUCT INFO ================= */}
 
         <div className="product-details-content">
           <div className="details-meta">
@@ -251,30 +229,28 @@ const ProductDetails = () => {
 
             <div className="details-rating">
               <Star size={15} fill="currentColor" />
-
-              <strong>{product.rating}</strong>
-
+              <strong>{product.rating ?? 0}</strong>
               <span>/ 5</span>
             </div>
           </div>
 
           <h1>{product.name}</h1>
-
           <p className="details-brand">{product.brand} Technology</p>
-
-          {/* DESCRIPTION */}
-
           <p className="details-description">{product.description}</p>
-
-          {/* PRICE */}
 
           <div className="details-price-section">
             <span>Current Price</span>
-
-            <strong>₹{product.price.toLocaleString("en-IN")}</strong>
+            <strong>₹{(product.price || 0).toLocaleString("en-IN")}</strong>
+            {product.originalPrice > product.price && (
+              <span className="original-price">
+                ₹{product.originalPrice.toLocaleString("en-IN")}
+              </span>
+            )}
+            {(product.onOffer || product.discount > 0) &&
+              product.discount > 0 && (
+                <span className="discount-badge">{product.discount}% OFF</span>
+              )}
           </div>
-
-          {/* STOCK */}
 
           <div
             className={`details-stock ${
@@ -282,13 +258,10 @@ const ProductDetails = () => {
             }`}
           >
             <span className="stock-dot"></span>
-
             {isInStock
               ? `${product.stock} units available`
               : "Currently out of stock"}
           </div>
-
-          {/* ACTIONS */}
 
           <div className="details-actions">
             <button
@@ -302,6 +275,7 @@ const ProductDetails = () => {
 
             <button
               className="add-cart-btn"
+              disabled={!isInStock}
               onClick={() => addItemToCart(product)}
             >
               <ShoppingCart size={18} />
@@ -309,89 +283,69 @@ const ProductDetails = () => {
             </button>
           </div>
 
-          {/* TRUST FEATURES */}
-
           <div className="details-trust">
             <div>
               <ShieldCheck size={20} />
-
               <div>
                 <strong>Secure Purchase</strong>
-
                 <span>Safe & reliable checkout</span>
               </div>
             </div>
 
             <div>
               <Truck size={20} />
-
               <div>
                 <strong>Fast Delivery</strong>
-
-                <span>{product.delivery}</span>
+                <span>{product.delivery || "Standard Shipping"}</span>
               </div>
             </div>
 
             <div>
               <PackageCheck size={20} />
-
               <div>
                 <strong>Warranty</strong>
-
-                <span>{product.warranty}</span>
+                <span>{product.warranty || "Standard Warranty"}</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* =====================================================
-          PRODUCT INFORMATION
-      ===================================================== */}
-
       <div className="product-information">
-        {/* ================= SPECIFICATIONS ================= */}
-
         <div className="information-card">
           <div className="information-heading">
             <span>01</span>
-
             <div>
               <h2>Specifications</h2>
-
               <p>Technical details</p>
             </div>
           </div>
 
           <div className="specifications-list">
-            {Object.entries(product.specifications).map(([key, value]) => (
-              <div className="specification-row" key={key}>
-                <span>{key}</span>
-
-                <strong>{value}</strong>
-              </div>
-            ))}
+            {Object.entries(product.specifications || {}).map(
+              ([key, value]) => (
+                <div className="specification-row" key={key}>
+                  <span>{key}</span>
+                  <strong>{value}</strong>
+                </div>
+              ),
+            )}
           </div>
         </div>
-
-        {/* ================= FEATURES ================= */}
 
         <div className="information-card">
           <div className="information-heading">
             <span>02</span>
-
             <div>
               <h2>Key Features</h2>
-
               <p>What makes it special</p>
             </div>
           </div>
 
           <div className="features-list">
-            {product.features.map((feature, index) => (
+            {(product.features || []).map((feature, index) => (
               <div className="feature-item" key={index}>
                 <Check size={17} />
-
                 <span>{feature}</span>
               </div>
             ))}
@@ -399,65 +353,51 @@ const ProductDetails = () => {
         </div>
       </div>
 
-      {/* =====================================================
-          PRODUCT HIGHLIGHTS
-      ===================================================== */}
+      {(product.highlights || []).length > 0 && (
+        <div className="product-highlights">
+          <div className="highlights-header">
+            <span>NEXORA ADVANTAGE</span>
+            <h2>Built for what's next.</h2>
+            <p>
+              Designed around performance, reliability and a better technology
+              experience.
+            </p>
+          </div>
 
-      <div className="product-highlights">
-        <div className="highlights-header">
-          <span>NEXORA ADVANTAGE</span>
-
-          <h2>Built for what's next.</h2>
-
-          <p>
-            Designed around performance, reliability and a better technology
-            experience.
-          </p>
+          <div className="highlights-grid">
+            {product.highlights.map((highlight, index) => (
+              <div className="highlight-item" key={index}>
+                <span>0{index + 1}</span>
+                <p>{highlight}</p>
+              </div>
+            ))}
+          </div>
         </div>
+      )}
 
-        <div className="highlights-grid">
-          {product.highlights.map((highlight, index) => (
-            <div className="highlight-item" key={index}>
-              <span>0{index + 1}</span>
+      {(product.inTheBox || []).length > 0 && (
+        <div className="box-section">
+          <div className="box-heading">
+            <span>INCLUDED</span>
+            <h2>What's in the box?</h2>
+          </div>
 
-              <p>{highlight}</p>
-            </div>
-          ))}
+          <div className="box-items">
+            {product.inTheBox.map((item, index) => (
+              <div className="box-item" key={index}>
+                <PackageCheck size={18} />
+                <span>{item}</span>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
-
-      {/* =====================================================
-          IN THE BOX
-      ===================================================== */}
-
-      <div className="box-section">
-        <div className="box-heading">
-          <span>INCLUDED</span>
-
-          <h2>What's in the box?</h2>
-        </div>
-
-        <div className="box-items">
-          {product.inTheBox.map((item, index) => (
-            <div className="box-item" key={index}>
-              <PackageCheck size={18} />
-
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* =====================================================
-          RELATED PRODUCTS
-      ===================================================== */}
+      )}
 
       {relatedProducts.length > 0 && (
         <div className="related-products">
           <div className="related-header">
             <div>
               <span>YOU MAY ALSO LIKE</span>
-
               <h2>More {product.category}</h2>
             </div>
 
@@ -468,31 +408,31 @@ const ProductDetails = () => {
           </div>
 
           <div className="related-grid">
-            {relatedProducts.map((relatedProduct) => (
-              <article
-                className="related-card"
-                key={relatedProduct.id}
-                onClick={() => navigate(`/products/${relatedProduct.id}`)}
-              >
-                <div className="related-image">
-                  <img src={relatedProduct.image} alt={relatedProduct.name} />
-                </div>
-
-                <div className="related-content">
-                  <span>{relatedProduct.category}</span>
-
-                  <h3>{relatedProduct.name}</h3>
-
-                  <div>
-                    <strong>
-                      ₹{relatedProduct.price.toLocaleString("en-IN")}
-                    </strong>
-
-                    <ArrowRight size={17} />
+            {relatedProducts.map((relatedProduct) => {
+              const relId = relatedProduct._id?.toString();
+              return (
+                <article
+                  className="related-card"
+                  key={relId}
+                  onClick={() => navigate(`/products/${relId}`)}
+                >
+                  <div className="related-image">
+                    <img src={relatedProduct.image} alt={relatedProduct.name} />
                   </div>
-                </div>
-              </article>
-            ))}
+
+                  <div className="related-content">
+                    <span>{relatedProduct.category}</span>
+                    <h3>{relatedProduct.name}</h3>
+                    <div>
+                      <strong>
+                        ₹{(relatedProduct.price || 0).toLocaleString("en-IN")}
+                      </strong>
+                      <ArrowRight size={17} />
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       )}

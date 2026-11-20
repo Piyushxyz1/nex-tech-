@@ -1,31 +1,13 @@
+import mongoose from "mongoose";
 import Cart from "../models/cart.model.js";
-import products from "../product-data/products.js";
+import Product from "../models/product.model.js";
 
 // Calculate total
 const calculateTotal = (items) => {
   return items.reduce(
-    (total, item) => total + item.price * item.quantity,
+    (total, item) => total + Number(item.price) * Number(item.quantity),
     0
   );
-};
-
-// Sync cart prices with backend product catalogue
-const syncPricesFromCatalogue = (cart) => {
-  cart.items = cart.items.filter((item) =>
-    products.some(
-      (product) => Number(product.id) === Number(item.productId)
-    )
-  );
-
-  cart.items.forEach((item) => {
-    const product = products.find(
-      (product) => Number(product.id) === Number(item.productId)
-    );
-
-    item.price = product.price;
-  });
-
-  cart.totalAmount = calculateTotal(cart.items);
 };
 
 // GET /api/cart
@@ -43,7 +25,7 @@ export const getCart = async (req, res) => {
       });
     }
 
-    syncPricesFromCatalogue(cart);
+    cart.totalAmount = calculateTotal(cart.items);
     await cart.save();
 
     return res.status(200).json({
@@ -67,25 +49,16 @@ export const addToCart = async (req, res) => {
     const userId = req.userId;
     const { id } = req.body;
 
-    const productId = Number(id);
-
-    if (
-      id === undefined ||
-      id === null ||
-      id === "" ||
-      !Number.isSafeInteger(productId)
-    ) {
+    if (!id || typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
         success: false,
         message: "Valid product ID is required",
       });
     }
 
-    const product = products.find(
-      (item) => item.id === productId && item.name === req.body.name
-    );
+    const product = await Product.findById(id);
 
-    if (!product) {
+    if (!product || product.isActive === false) {
       return res.status(404).json({
         success: false,
         message: "Product not found",
@@ -102,20 +75,22 @@ export const addToCart = async (req, res) => {
       });
     }
 
-    syncPricesFromCatalogue(cart);
-
+    const productIdStr = String(product._id);
     const existingItem = cart.items.find(
-      (item) => item.productId === String(product.id)
+      (item) => String(item.productId) === productIdStr
     );
 
     if (existingItem) {
       existingItem.quantity += 1;
+      existingItem.price = product.price;
+      existingItem.name = product.name;
+      existingItem.image = product.image || existingItem.image || "";
     } else {
       cart.items.push({
-        productId: String(product.id),
+        productId: productIdStr,
         name: product.name,
         price: product.price,
-        image: req.body.image || "",
+        image: product.image || req.body.image || "",
         category: product.category || "",
         brand: product.brand || "",
         quantity: 1,
@@ -146,7 +121,14 @@ export const addToCart = async (req, res) => {
 export const removeFromCart = async (req, res) => {
   try {
     const userId = req.userId;
-    const { productId } = req.params;
+    const productId = String(req.params.productId || "").trim();
+
+    if (!productId) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid product ID is required",
+      });
+    }
 
     const cart = await Cart.findOne({ userId });
 
@@ -157,10 +139,8 @@ export const removeFromCart = async (req, res) => {
       });
     }
 
-    syncPricesFromCatalogue(cart);
-
     cart.items = cart.items.filter(
-      (item) => item.productId !== String(productId)
+      (item) => String(item.productId) !== productId
     );
 
     cart.totalAmount = calculateTotal(cart.items);
@@ -187,7 +167,14 @@ export const removeFromCart = async (req, res) => {
 export const increaseQuantity = async (req, res) => {
   try {
     const userId = req.userId;
-    const { productId } = req.params;
+    const productId = String(req.params.productId || "").trim();
+
+    if (!productId) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid product ID is required",
+      });
+    }
 
     const cart = await Cart.findOne({ userId });
 
@@ -198,10 +185,8 @@ export const increaseQuantity = async (req, res) => {
       });
     }
 
-    syncPricesFromCatalogue(cart);
-
     const item = cart.items.find(
-      (item) => item.productId === String(productId)
+      (item) => String(item.productId) === productId
     );
 
     if (!item) {
@@ -237,7 +222,7 @@ export const increaseQuantity = async (req, res) => {
 export const decreaseQuantity = async (req, res) => {
   try {
     const userId = req.userId;
-    const productId = String(req.params.productId).trim();
+    const productId = String(req.params.productId || "").trim();
 
     if (!productId) {
       return res.status(400).json({
@@ -255,10 +240,8 @@ export const decreaseQuantity = async (req, res) => {
       });
     }
 
-    syncPricesFromCatalogue(cart);
-
     const item = cart.items.find(
-      (item) => item.productId === productId
+      (item) => String(item.productId) === productId
     );
 
     if (!item) {
@@ -272,7 +255,7 @@ export const decreaseQuantity = async (req, res) => {
       item.quantity -= 1;
     } else {
       cart.items = cart.items.filter(
-        (cartItem) => cartItem.productId !== productId
+        (cartItem) => String(cartItem.productId) !== productId
       );
     }
 

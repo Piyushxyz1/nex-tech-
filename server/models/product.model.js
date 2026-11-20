@@ -62,6 +62,10 @@ const productSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    imagePublicId: {
+  type: String,
+  default: "",
+},
 
     description: {
       type: String,
@@ -102,6 +106,10 @@ const productSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    galleryImagePublicIds: {
+  type: [String],
+  default: [],
+},
 
     isActive: {
       type: Boolean,

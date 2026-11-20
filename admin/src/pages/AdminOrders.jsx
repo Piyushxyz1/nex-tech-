@@ -23,10 +23,6 @@ export default function AdminOrders() {
     }
   };
 
-  useEffect(() => {
-    fetchOrders();
-  }, []);
-
   const formatPrice = (price) =>
     new Intl.NumberFormat("en-IN", {
       style: "currency",
@@ -40,27 +36,46 @@ export default function AdminOrders() {
       month: "short",
       year: "numeric",
     });
-
+    
   // UPDATE ORDER STATUS
-  const handleOrderStatus = async (orderId, status) => {
-    try {
-      setUpdatingOrder(orderId);
+ 
+const handleOrderStatus = async (orderId, newStatus) => {
 
-      await api.patch(`/admin/update-order/${orderId}`, {
-        status,
-      });
+  const previousOrders = orders;
 
-      setOrders((prevOrders) =>
-        prevOrders.map((order) =>
-          order._id === orderId ? { ...order, status } : order,
-        ),
-      );
-    } catch (err) {
-      alert(err.response?.data?.message || "Unable to update order status.");
-    } finally {
-      setUpdatingOrder(null);
-    }
-  };
+  try {
+    setUpdatingOrder(orderId);
+
+    // 1. Update UI immediately
+    setOrders((prevOrders) =>
+      prevOrders.map((order) =>
+        order._id === orderId
+          ? { ...order, orderStatus: newStatus, status: newStatus }
+          : order
+      )
+    );
+
+    // 2. Send API request
+    await api.patch(`/admin/update-order/${orderId}`, {
+      status: newStatus,
+    });
+
+  } catch (err) {
+
+    // 3. Restore previous data if API fails
+    setOrders(previousOrders);
+
+    alert(err.response?.data?.message || "Unable to update order status.");
+
+  } finally {
+    setUpdatingOrder(null);
+  }
+};
+
+  
+  useEffect(() => {
+    fetchOrders();
+  }, []);
 
   return (
     <div className="dashboard-content">
@@ -127,7 +142,7 @@ export default function AdminOrders() {
 
                     <td>
                       <select
-                        value={order.orderStatus || ""} // Fallback to an empty string if undefined
+                        value={order.orderStatus || order.status || ""} 
                         disabled={updatingOrder === order._id}
                         onChange={(e) =>
                           handleOrderStatus(order._id, e.target.value)

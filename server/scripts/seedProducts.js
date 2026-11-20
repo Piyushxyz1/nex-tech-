@@ -1,50 +1,73 @@
+import fs from "fs/promises";
+import path from "path";
+import { fileURLToPath} from "url";
 import mongoose from "mongoose";
 import { configDotenv } from "dotenv";
 import connectDB from "../database/db.js";
 import Product from "../models/product.model.js";
+import uploadToCloudinary from "../utils/uploadToCloudinary.js"; // adjust path to your helper
 
 configDotenv();
 
-const NexoraGamingX1 = "/images/nexora-gaming-x1.png";
-const NexoraProbook15 = "/images/nexora-probook-15.webp";
-const NexoraUltrabookAir = "/images/nexora-ultrabook-air.jpg";
-const NexoraCreatorPro16 = "/images/nexora-creator-pro-16.jpg";
-const NexoraWorkMate14 = "/images/nexora-workmate-14.jpg";
-const NexoraStudioDesktop = "/images/nexora-studio-desktop.jpg";
-const NexoraProStation = "/images/nexora-prostation.webp";
-const NexoraHomePC = "/images/nexora-home-pc.jpg";
-const NexoraSoundMaxPro = "/images/nexora-soundmax-pro.webp";
-const NexoraStudioHeadphone = "/images/nexora-studio-headphone.webp";
-const NexoraAirSound = "/images/nexora-airsound.webp";
-const NexoraBassElite = "/images/nexora-bass-elite.webp";
-const NexoraKeyboardPro = "/images/nexora-keyboard-pro.png";
-const NexoraPrecisionMouse = "/images/nexora-precision-mouse.png";
-const NexoraGamingMouse = "/images/nexora-gaming-mouse.jpg";
-const NexoraUsbChub = "/images/nexora-usb-c-hub.jpeg";
-const LaptopStand = "/images/laptop-stand.webp";
-export const products = [
-  // =========================================================
-  // LAPTOPS
-  // =========================================================
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
+// Adjust this relative path to your local product-images folder
+const LOCAL_IMAGES_DIR = path.resolve(
+  __dirname,
+  "../../client/src/assets/images/product-images"
+);
+
+const categoryGalleryImages = {
+  Laptop: [
+    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=1000&q=85",
+  ],
+  Desktop: [
+    "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1587831990711-23ca6441447b?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1547082299-de196ea013d6?auto=format&fit=crop&w=1000&q=85",
+  ],
+  Headphones: [
+    "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=1000&q=85",
+  ],
+  Keyboard: [
+    "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=1000&q=85",
+  ],
+  Mouse: [
+    "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=1000&q=85",
+  ],
+  Accessories: [
+    "https://images.unsplash.com/photo-1625842268584-8f3296236761?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=1000&q=85",
+  ],
+};
+
+export const products = [
   {
     id: 1,
     name: "Nexora Gaming X1",
     category: "Laptop",
     brand: "Nexora",
-
     price: 69999,
     originalPrice: 99999,
     discount: 10,
     onOffer: true,
     rating: 4.7,
     stock: 18,
-
-    image: NexoraGamingX1,
-
+    localImageFile: "nexora-gaming-x1.png",
     description:
       "Nexora Gaming X1 is built for gamers, developers and performance-focused users who demand powerful computing, responsive graphics and reliable performance for demanding workloads.",
-
     specifications: {
       Processor: "Intel Core i7",
       RAM: "16 GB DDR5",
@@ -54,7 +77,6 @@ export const products = [
       OperatingSystem: "Windows 11",
       Connectivity: "Wi-Fi 6, Bluetooth 5.3",
     },
-
     features: [
       "High-performance processor",
       "Dedicated NVIDIA graphics",
@@ -63,39 +85,31 @@ export const products = [
       "Advanced thermal management",
       "RGB gaming keyboard",
     ],
-
     highlights: [
       "Designed for high-performance gaming",
       "Fast and responsive computing",
       "Immersive high-refresh display",
       "Ideal for gaming and creative workloads",
     ],
-
     warranty: "1 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: ["Nexora Gaming X1", "Power Adapter", "User Manual"],
+    isActive: true,
   },
-
   {
     id: 2,
     name: "Nexora ProBook 15",
     category: "Laptop",
     brand: "Nexora",
-
     price: 50999,
     originalPrice: 84999,
     discount: 12,
     onOffer: true,
     rating: 4.5,
     stock: 24,
-
-    image: NexoraProbook15,
-
+    localImageFile: "nexora-probook-15.webp",
     description:
       "Nexora ProBook 15 combines dependable performance with a professional design, making it suitable for office work, development, productivity and everyday computing.",
-
     specifications: {
       Processor: "Intel Core i5",
       RAM: "16 GB DDR5",
@@ -105,7 +119,6 @@ export const products = [
       OperatingSystem: "Windows 11",
       Connectivity: "Wi-Fi 6, Bluetooth 5.2",
     },
-
     features: [
       "Professional performance",
       "Full HD display",
@@ -113,36 +126,28 @@ export const products = [
       "Comfortable keyboard",
       "Lightweight professional design",
     ],
-
     highlights: [
       "Built for productivity",
       "Reliable everyday performance",
       "Professional design",
       "Ideal for work and study",
     ],
-
     warranty: "1 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: ["Nexora ProBook 15", "Power Adapter", "User Manual"],
+    isActive: true,
   },
-
   {
     id: 3,
     name: "Nexora UltraBook Air",
     category: "Laptop",
     brand: "Nexora",
-
     price: 99999,
     rating: 4.8,
     stock: 12,
-
-    image: NexoraUltrabookAir,
-
+    localImageFile: "nexora-ultrabook-air.jpg",
     description:
       "Nexora UltraBook Air delivers a premium balance of portability, performance and battery efficiency for professionals who work on the move.",
-
     specifications: {
       Processor: "Intel Core i7",
       RAM: "16 GB",
@@ -152,7 +157,6 @@ export const products = [
       OperatingSystem: "Windows 11",
       Battery: "Up to 12 Hours",
     },
-
     features: [
       "Slim and lightweight design",
       "High-performance processor",
@@ -160,36 +164,28 @@ export const products = [
       "Long battery life",
       "Premium display",
     ],
-
     highlights: [
       "Designed for mobility",
       "Premium lightweight build",
       "Excellent productivity performance",
       "Long-lasting battery",
     ],
-
     warranty: "1 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: ["Nexora UltraBook Air", "Power Adapter", "User Manual"],
+    isActive: true,
   },
-
   {
     id: 4,
     name: "Nexora Creator Pro 16",
     category: "Laptop",
     brand: "Nexora",
-
     price: 59499,
     rating: 4.9,
     stock: 8,
-
-    image: NexoraCreatorPro16,
-
+    localImageFile: "nexora-creator-pro-16.jpg",
     description:
       "Nexora Creator Pro 16 is designed for creators, developers and professionals who need powerful hardware for demanding creative and computing workloads.",
-
     specifications: {
       Processor: "Intel Core i9",
       RAM: "32 GB DDR5",
@@ -199,7 +195,6 @@ export const products = [
       OperatingSystem: "Windows 11 Pro",
       Connectivity: "Wi-Fi 6E, Bluetooth 5.3",
     },
-
     features: [
       "High-end processor",
       "32 GB DDR5 memory",
@@ -208,36 +203,28 @@ export const products = [
       "High-speed NVMe storage",
       "Professional-grade performance",
     ],
-
     highlights: [
       "Built for professional creators",
       "Powerful multitasking performance",
       "High-resolution visual experience",
       "Ideal for development and content creation",
     ],
-
     warranty: "2 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: ["Nexora Creator Pro 16", "Power Adapter", "User Manual"],
+    isActive: true,
   },
-
   {
     id: 5,
     name: "Nexora WorkMate 14",
     category: "Laptop",
     brand: "Nexora",
-
     price: 62999,
     rating: 4.3,
     stock: 31,
-
-    image: NexoraWorkMate14,
-
+    localImageFile: "nexora-workmate-14.jpg",
     description:
       "Nexora WorkMate 14 is an everyday productivity laptop designed for professionals, students and users looking for dependable performance.",
-
     specifications: {
       Processor: "Intel Core i5",
       RAM: "8 GB",
@@ -247,7 +234,6 @@ export const products = [
       OperatingSystem: "Windows 11",
       Connectivity: "Wi-Fi 6, Bluetooth 5.2",
     },
-
     features: [
       "Compact 14-inch design",
       "Fast SSD storage",
@@ -255,40 +241,28 @@ export const products = [
       "Reliable productivity performance",
       "Comfortable keyboard",
     ],
-
     highlights: [
       "Perfect for everyday productivity",
       "Compact and practical",
       "Fast startup and application loading",
       "Ideal for students and professionals",
     ],
-
     warranty: "1 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: ["Nexora WorkMate 14", "Power Adapter", "User Manual"],
+    isActive: true,
   },
-
-  // =========================================================
-  // DESKTOPS
-  // =========================================================
-
   {
     id: 6,
     name: "Nexora Studio Desktop",
     category: "Desktop",
     brand: "Nexora",
-
     price: 70000,
     rating: 4.6,
     stock: 14,
-
-    image: NexoraStudioDesktop,
-
+    localImageFile: "nexora-studio-desktop.jpg",
     description:
       "Nexora Studio Desktop provides a powerful desktop computing experience for professionals, developers and creative users.",
-
     specifications: {
       Processor: "Intel Core i7",
       RAM: "16 GB DDR5",
@@ -298,7 +272,6 @@ export const products = [
       OperatingSystem: "Windows 11",
       Connectivity: "Wi-Fi 6, Bluetooth 5.2",
     },
-
     features: [
       "Powerful desktop processor",
       "High-speed NVMe storage",
@@ -306,37 +279,28 @@ export const products = [
       "Efficient cooling",
       "Designed for professional workloads",
     ],
-
     highlights: [
       "Powerful desktop performance",
       "Ideal for professional workflows",
       "Large immersive workspace",
       "Reliable everyday computing",
     ],
-
     warranty: "1 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: ["Nexora Studio Desktop", "Power Cable", "User Manual"],
+    isActive: true,
   },
-
   {
     id: 7,
     name: "Nexora ProStation",
     category: "Desktop",
     brand: "Nexora",
-
     price: 49999,
     rating: 4.8,
     stock: 7,
-
-    image:
-     NexoraProStation,
-
+    localImageFile: "nexora-prostation.webp",
     description:
       "Nexora ProStation is engineered for demanding professional workloads, development environments and advanced multitasking.",
-
     specifications: {
       Processor: "Intel Core i9",
       RAM: "32 GB DDR5",
@@ -346,7 +310,6 @@ export const products = [
       OperatingSystem: "Windows 11 Pro",
       Connectivity: "Wi-Fi 6E, Bluetooth 5.3",
     },
-
     features: [
       "High-end desktop processor",
       "32 GB DDR5 memory",
@@ -354,37 +317,28 @@ export const products = [
       "2 TB high-speed storage",
       "Advanced thermal management",
     ],
-
     highlights: [
       "Built for demanding workloads",
       "Professional workstation performance",
       "Excellent multitasking capability",
       "Large and immersive workspace",
     ],
-
     warranty: "2 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: ["Nexora ProStation", "Power Cable", "User Manual"],
+    isActive: true,
   },
-
   {
     id: 8,
     name: "Nexora Home PC",
     category: "Desktop",
     brand: "Nexora",
-
     price: 58999,
     rating: 4.2,
     stock: 22,
-
-    image:
-      NexoraHomePC,
-
+    localImageFile: "nexora-home-pc.jpg",
     description:
       "Nexora Home PC is designed for everyday home computing, education, browsing, entertainment and general productivity.",
-
     specifications: {
       Processor: "Intel Core i5",
       RAM: "8 GB",
@@ -394,7 +348,6 @@ export const products = [
       OperatingSystem: "Windows 11",
       Connectivity: "Wi-Fi 5, Bluetooth 5.0",
     },
-
     features: [
       "Compact desktop setup",
       "Full HD display",
@@ -402,41 +355,28 @@ export const products = [
       "Energy-efficient performance",
       "Easy everyday computing",
     ],
-
     highlights: [
       "Ideal for home users",
       "Simple and reliable setup",
       "Great for education and productivity",
       "Compact workspace solution",
     ],
-
     warranty: "1 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: ["Nexora Home PC", "Power Cable", "User Manual"],
+    isActive: true,
   },
-
-  // =========================================================
-  // HEADPHONES
-  // =========================================================
-
   {
     id: 9,
     name: "Nexora Studio Headphones",
     category: "Headphones",
     brand: "Nexora",
-
     price: 12999,
     rating: 4.6,
     stock: 35,
-
-    image:
-      NexoraStudioHeadphone,
-
+    localImageFile: "nexora-studio-headphone.webp",
     description:
       "Nexora Studio Headphones deliver balanced audio and immersive sound for music, entertainment, calls and professional listening.",
-
     specifications: {
       Connectivity: "Bluetooth 5.3",
       Battery: "40 Hours",
@@ -445,7 +385,6 @@ export const products = [
       NoiseCancellation: "Active Noise Cancellation",
       Charging: "USB-C",
     },
-
     features: [
       "Active Noise Cancellation",
       "40-hour battery life",
@@ -453,41 +392,32 @@ export const products = [
       "Comfortable over-ear design",
       "Built-in microphone",
     ],
-
     highlights: [
       "Studio-inspired sound",
       "All-day listening comfort",
       "Immersive audio experience",
       "Reliable wireless connectivity",
     ],
-
     warranty: "1 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: [
       "Nexora Studio Headphones",
       "USB-C Charging Cable",
       "User Manual",
     ],
+    isActive: true,
   },
-
   {
     id: 10,
     name: "Nexora SoundMax Pro",
     category: "Headphones",
     brand: "Nexora",
-
     price: 17999,
     rating: 4.8,
     stock: 19,
-
-    image:
-      NexoraSoundMaxPro,
-
+    localImageFile: "nexora-soundmax-pro.webp",
     description:
       "Nexora SoundMax Pro is a premium wireless audio experience built for listeners who want powerful sound, comfort and advanced noise cancellation.",
-
     specifications: {
       Connectivity: "Bluetooth 5.3",
       Battery: "50 Hours",
@@ -496,7 +426,6 @@ export const products = [
       NoiseCancellation: "Advanced ANC",
       Charging: "USB-C Fast Charging",
     },
-
     features: [
       "Advanced active noise cancellation",
       "50-hour battery life",
@@ -504,42 +433,33 @@ export const products = [
       "Fast USB-C charging",
       "Wireless connectivity",
     ],
-
     highlights: [
       "Premium audio performance",
       "Long-lasting battery",
       "Enhanced noise isolation",
       "Designed for travel and entertainment",
     ],
-
     warranty: "2 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: [
       "Nexora SoundMax Pro",
       "USB-C Charging Cable",
       "Carrying Case",
       "User Manual",
     ],
+    isActive: true,
   },
-
   {
     id: 11,
     name: "Nexora AirSound",
     category: "Headphones",
     brand: "Nexora",
-
     price: 8999,
     rating: 4.3,
     stock: 42,
-
-    image:
-      NexoraAirSound,
-
+    localImageFile: "nexora-airsound.webp",
     description:
       "Nexora AirSound offers a lightweight wireless listening experience with clear audio and comfortable everyday usability.",
-
     specifications: {
       Connectivity: "Bluetooth 5.2",
       Battery: "30 Hours",
@@ -548,7 +468,6 @@ export const products = [
       NoiseCancellation: "Passive Noise Isolation",
       Charging: "USB-C",
     },
-
     features: [
       "Lightweight construction",
       "Wireless Bluetooth connectivity",
@@ -556,37 +475,28 @@ export const products = [
       "Clear audio reproduction",
       "Built-in microphone",
     ],
-
     highlights: [
       "Lightweight everyday headphones",
       "Comfortable for extended listening",
       "Reliable wireless performance",
       "Affordable premium audio",
     ],
-
     warranty: "1 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: ["Nexora AirSound", "USB-C Cable", "User Manual"],
+    isActive: true,
   },
-
   {
     id: 12,
     name: "Nexora Bass Elite",
     category: "Headphones",
     brand: "Nexora",
-
     price: 14999,
     rating: 4.5,
     stock: 27,
-
-    image:
-      NexoraBassElite,
-
+    localImageFile: "nexora-bass-elite.webp",
     description:
       "Nexora Bass Elite is tuned for powerful low frequencies while maintaining a balanced listening experience across music and entertainment.",
-
     specifications: {
       Connectivity: "Bluetooth 5.3",
       Battery: "45 Hours",
@@ -595,7 +505,6 @@ export const products = [
       NoiseCancellation: "Active Noise Cancellation",
       Charging: "USB-C",
     },
-
     features: [
       "Enhanced bass response",
       "Active noise cancellation",
@@ -603,45 +512,28 @@ export const products = [
       "Bluetooth 5.3",
       "Comfortable ear cushions",
     ],
-
     highlights: [
       "Powerful bass performance",
       "Immersive entertainment experience",
       "Long-lasting wireless listening",
       "Comfort-focused design",
     ],
-
     warranty: "1 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: ["Nexora Bass Elite", "USB-C Cable", "User Manual"],
+    isActive: true,
   },
-
-
-
-  // =========================================================
-  // KEYBOARDS
-  // =========================================================
-
- 
-
   {
     id: 13,
     name: "Nexora RGB Keyboard Pro",
     category: "Keyboard",
     brand: "Nexora",
-
     price: 8999,
     rating: 4.7,
     stock: 32,
-
-    image:
-      NexoraKeyboardPro,
-
+    localImageFile: "nexora-keyboard-pro.png",
     description:
       "Nexora RGB Keyboard Pro combines mechanical performance with customizable RGB lighting for gaming and professional setups.",
-
     specifications: {
       Switches: "Hot-Swappable Mechanical",
       Connection: "USB-C",
@@ -650,7 +542,6 @@ export const products = [
       KeyRollover: "N-Key Rollover",
       Compatibility: "Windows, macOS",
     },
-
     features: [
       "Hot-swappable mechanical switches",
       "Per-key RGB lighting",
@@ -658,46 +549,33 @@ export const products = [
       "N-key rollover",
       "Gaming-focused design",
     ],
-
     highlights: [
       "Highly responsive typing",
       "Customizable RGB lighting",
       "Built for gaming setups",
       "Flexible mechanical configuration",
     ],
-
     warranty: "1 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: [
       "Nexora RGB Keyboard Pro",
       "USB-C Cable",
       "Keycap Tool",
       "User Manual",
     ],
+    isActive: true,
   },
-
-  // =========================================================
-  // MICE
-  // =========================================================
-
   {
     id: 14,
     name: "Nexora Precision Mouse",
     category: "Mouse",
     brand: "Nexora",
-
     price: 3999,
     rating: 4.4,
     stock: 64,
-
-    image:
-      NexoraPrecisionMouse,
-
+    localImageFile: "nexora-precision-mouse.png",
     description:
       "Nexora Precision Mouse is designed for accurate everyday navigation, productivity and comfortable long-duration computer use.",
-
     specifications: {
       Sensor: "Optical Sensor",
       DPI: "1600 DPI",
@@ -706,7 +584,6 @@ export const products = [
       Tracking: "High Precision",
       Compatibility: "Windows, macOS",
     },
-
     features: [
       "High-precision optical sensor",
       "Ergonomic design",
@@ -714,21 +591,17 @@ export const products = [
       "Smooth tracking",
       "Comfortable grip",
     ],
-
     highlights: [
       "Precise everyday navigation",
       "Comfortable ergonomic design",
       "Ideal for productivity",
       "Smooth and accurate tracking",
     ],
-
     warranty: "1 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: ["Nexora Precision Mouse", "USB Cable", "User Manual"],
+    isActive: true,
   },
-
   {
     id: 15,
     name: "Nexora Gaming Mouse X",
@@ -740,13 +613,9 @@ export const products = [
     onOffer: true,
     rating: 4.6,
     stock: 41,
-
-    image:
-      NexoraGamingMouse,
-
+    localImageFile: "nexora-gaming-mouse.jpg",
     description:
       "Nexora Gaming Mouse X is designed for competitive gaming with responsive tracking, programmable controls and a lightweight ergonomic shape.",
-
     specifications: {
       Sensor: "High Precision Optical Sensor",
       DPI: "16000 DPI",
@@ -755,7 +624,6 @@ export const products = [
       PollingRate: "1000Hz",
       Compatibility: "Windows",
     },
-
     features: [
       "16,000 DPI precision",
       "8 programmable buttons",
@@ -763,41 +631,28 @@ export const products = [
       "Lightweight gaming design",
       "RGB lighting",
     ],
-
     highlights: [
       "Designed for competitive gaming",
       "High-precision tracking",
       "Fast and responsive controls",
       "Customizable gaming experience",
     ],
-
     warranty: "1 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: ["Nexora Gaming Mouse X", "USB Cable", "User Manual"],
+    isActive: true,
   },
-
-  // =========================================================
-  // ACCESSORIES
-  // =========================================================
-
   {
     id: 16,
     name: "Nexora USB-C Hub",
     category: "Accessories",
     brand: "Nexora",
-
     price: 4499,
     rating: 4.3,
     stock: 55,
-
-    image:
-     NexoraUsbChub,
-
+    localImageFile: "nexora-usb-c-hub.jpeg",
     description:
       "Nexora USB-C Hub expands your laptop connectivity with multiple ports for displays, storage devices, peripherals and charging.",
-
     specifications: {
       Interface: "USB-C",
       Ports: "HDMI, USB-A, USB-C",
@@ -806,7 +661,6 @@ export const products = [
       Material: "Aluminium Alloy",
       Compatibility: "Windows, macOS",
     },
-
     features: [
       "Multiple connectivity ports",
       "4K HDMI output",
@@ -814,37 +668,28 @@ export const products = [
       "Compact aluminium design",
       "Plug-and-play operation",
     ],
-
     highlights: [
       "Expand laptop connectivity",
       "Compact travel-friendly design",
       "High-speed peripheral support",
       "Ideal for modern USB-C laptops",
     ],
-
     warranty: "1 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: ["Nexora USB-C Hub", "USB-C Cable", "User Manual"],
+    isActive: true,
   },
-
   {
     id: 17,
     name: "Nexora Laptop Stand",
     category: "Accessories",
     brand: "Nexora",
-
     price: 2999,
     rating: 4.4,
     stock: 48,
-
-    image:
-      LaptopStand,
-
+    localImageFile: "laptop-stand.webp",
     description:
       "Nexora Laptop Stand provides a stable and ergonomic platform for laptops while helping create a cleaner and more comfortable workspace.",
-
     specifications: {
       Material: "Aluminium Alloy",
       Compatibility: "Up to 17-inch Laptops",
@@ -853,7 +698,6 @@ export const products = [
       Weight: "1.2 kg",
       LoadCapacity: "10 kg",
     },
-
     features: [
       "Adjustable viewing height",
       "Foldable design",
@@ -861,19 +705,16 @@ export const products = [
       "Stable anti-slip base",
       "Supports laptops up to 17 inches",
     ],
-
     highlights: [
       "Improves desk ergonomics",
       "Premium aluminium construction",
       "Portable foldable design",
       "Suitable for home and office setups",
     ],
-
     warranty: "1 Year Warranty",
-
     delivery: "Free delivery available",
-
     inTheBox: ["Nexora Laptop Stand", "Protective Pouch", "User Manual"],
+    isActive: true,
   },
 ];
 
@@ -883,11 +724,32 @@ async function seedProducts() {
     console.log("Connected to MongoDB.");
 
     for (const product of products) {
-      const { id, ...productData } = product;
+      const { id, localImageFile, ...productData } = product;
+      const fullLocalPath = path.join(LOCAL_IMAGES_DIR, localImageFile);
+
+      // Read file into a Buffer and upload via your helper
+      const fileBuffer = await fs.readFile(fullLocalPath);
+      const { url, publicId } = await uploadToCloudinary(
+        fileBuffer,
+        "product-images"
+      );
+
+      const galleryImages = [
+        ...new Set(categoryGalleryImages[product.category] || []),
+      ];
 
       await Product.findOneAndUpdate(
         { legacyId: id },
-        { $set: { ...productData, legacyId: id } },
+        {
+          $set: {
+            ...productData,
+            image: url,
+            imagePublicId: publicId,
+            galleryImages,
+            galleryImagePublicIds: [],
+            legacyId: id,
+          },
+        },
         {
           upsert: true,
           new: true,
@@ -896,7 +758,7 @@ async function seedProducts() {
         }
       );
 
-      console.log(`Seeded: ${product.name} (legacyId: ${id})`);
+      console.log(`Seeded: ${product.name} -> ${url}`);
     }
 
     console.log(`\nSuccessfully seeded ${products.length} products.`);

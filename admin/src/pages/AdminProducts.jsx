@@ -184,7 +184,7 @@ export default function AdminProducts() {
 
             <button
               className="add-product-button"
-              onClick={() => navigate("/products/new")}
+              onClick={() => navigate("/add-products")}
             >
               <Plus size={18} />
               Add Product

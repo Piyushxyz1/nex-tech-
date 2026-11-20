@@ -10,12 +10,13 @@ import {
   Sparkles,
   Zap,
 } from "lucide-react";
-
-import { products } from "../../../assets/productStore/searchItems";
 import "./accessories.css";
 import ProductCard from "../../../components/productCard/ProductCard";
+import useProducts from "../../../hooks/useProducts";
 
 export default function AccessoriesPage() {
+
+  const {products} = useProducts()
   const accessories = products.filter(
     (product) => product.category === "Accessories"
   );

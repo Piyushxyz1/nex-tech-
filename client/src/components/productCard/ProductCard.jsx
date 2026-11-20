@@ -18,7 +18,7 @@ const ProductCard = ({ product }) => {
     return (
         <article
             className="product-card"
-            onClick={() => handleProductClick(product.id)}
+            onClick={() => handleProductClick(product._id)}
         >
 
             <div className="product-image-wrapper">
@@ -74,7 +74,7 @@ const ProductCard = ({ product }) => {
                         className="product-arrow"
                         onClick={(e) => {
                             e.stopPropagation();
-                            handleProductClick(product.id);
+                            handleProductClick(product._id);
                         }}
                         aria-label={`View ${product.name}`}
                     >

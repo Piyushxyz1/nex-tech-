@@ -4,6 +4,7 @@ import admin from "../middleware/admin.js";
 import { adminlogin } from "../controllers/admin.controller.js";
 import { createProduct,updateProduct,deleteProduct } from "../controllers/admin.controller.js";
 import { getAllOrders,getAllUsers,updateOrderStatus } from "../controllers/admin.controller.js";
+import upload from "../middleware/upload.js";
 
 const adminRouter = express.Router();
 
@@ -30,8 +31,8 @@ adminRouter.get("/all-users",auth, admin,getAllUsers)
 
 
 // Admin-only routes - Create Product
-adminRouter.post("/", auth, admin, createProduct);
-adminRouter.put("/:id", auth, admin, updateProduct);
+adminRouter.post("/create-product", auth, admin,  upload.single("image"), createProduct);
+adminRouter.put("/:id", auth, admin,  upload.single("image"), updateProduct);
 adminRouter.delete("/:id", auth, admin, deleteProduct);
 
 // Admin Routes  - Orders list

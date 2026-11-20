@@ -17,11 +17,13 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
-import products from "../../assets/productStore/searchItems";
+import useProducts from "../../hooks/useProducts";
 import ProductCard from "../../components/productCard/ProductCard";
 import "./offers.css";
 
 const Offers = () => {
+  const {products} = useProducts();
+
   const offerProducts = products
     .filter((product) => product.onOffer === true)
     .map((product) => ({

@@ -1,8 +1,21 @@
+import mongoose from "mongoose";
+import cloudinary from "../config/cloudinary.js";
 import User from "../models/user.model.js";
 import Product from "../models/product.model.js";
 import Order from "../models/order.model.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import uploadToCloudinary from "../utils/uploadToCloudinary.js";
+const parseFormValue = (value) => {
+  if (typeof value !== "string") return value;
+
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+};
+
 
 // =========================
 // ADMIN LOGIN
@@ -92,7 +105,10 @@ export const getAllUsers = async (req, res) => {
 // CREATE PRODUCT
 // Admin Only
 // =========================
+
 export const createProduct = async (req, res) => {
+  let uploadedImage;
+
   try {
     const {
       name,
@@ -104,7 +120,6 @@ export const createProduct = async (req, res) => {
       onOffer,
       rating,
       stock,
-      image,
       description,
       specifications,
       features,
@@ -121,7 +136,6 @@ export const createProduct = async (req, res) => {
       !brand?.trim() ||
       price === undefined ||
       stock === undefined ||
-      !image?.trim() ||
       !description?.trim()
     ) {
       return res.status(400).json({
@@ -130,6 +144,20 @@ export const createProduct = async (req, res) => {
       });
     }
 
+    // New product must have an uploaded image.
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "Please upload a product image.",
+      });
+    }
+
+    // Upload image to Cloudinary.
+    uploadedImage = await uploadToCloudinary(
+      req.file.buffer,
+      "product-images"
+    );
+
     const product = await Product.create({
       name: name.trim(),
       category: category.trim(),
@@ -137,18 +165,23 @@ export const createProduct = async (req, res) => {
       price,
       originalPrice,
       discount,
-      onOffer,
+      onOffer: parseFormValue(onOffer),
       rating,
       stock,
-      image: image.trim(),
+
+      image: uploadedImage.url,
+      imagePublicId: uploadedImage.publicId,
+
       description: description.trim(),
-      specifications,
-      features,
-      highlights,
+      specifications: parseFormValue(specifications) || {},
+      features: parseFormValue(features) || [],
+      highlights: parseFormValue(highlights) || [],
       warranty,
       delivery,
-      inTheBox,
-      galleryImages,
+      inTheBox: parseFormValue(inTheBox) || [],
+
+      // Preserve external gallery image URLs.
+      galleryImages: parseFormValue(galleryImages) || [],
     });
 
     return res.status(201).json({
@@ -158,6 +191,15 @@ export const createProduct = async (req, res) => {
     });
   } catch (error) {
     console.error("Create Product Error:", error);
+
+    // Remove uploaded image if database creation fails.
+    if (uploadedImage?.publicId) {
+      try {
+        await cloudinary.uploader.destroy(uploadedImage.publicId);
+      } catch (cleanupError) {
+        console.error("Cloudinary Cleanup Error:", cleanupError);
+      }
+    }
 
     if (error.name === "ValidationError") {
       return res.status(400).json({
@@ -173,11 +215,15 @@ export const createProduct = async (req, res) => {
   }
 };
 
+
 // =========================
 // UPDATE PRODUCT
 // Admin Only
 // =========================
+
 export const updateProduct = async (req, res) => {
+  let uploadedImage;
+
   try {
     const { id } = req.params;
 
@@ -185,6 +231,15 @@ export const updateProduct = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Invalid product ID.",
+      });
+    }
+
+    const product = await Product.findById(id);
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found.",
       });
     }
 
@@ -198,7 +253,6 @@ export const updateProduct = async (req, res) => {
       "onOffer",
       "rating",
       "stock",
-      "image",
       "description",
       "specifications",
       "features",
@@ -214,8 +268,30 @@ export const updateProduct = async (req, res) => {
 
     for (const field of allowedFields) {
       if (req.body[field] !== undefined) {
-        updateData[field] = req.body[field];
+        updateData[field] = parseFormValue(req.body[field]);
       }
+    }
+
+    if (
+      updateData.name !== undefined &&
+      (typeof updateData.name !== "string" ||
+        !updateData.name.trim())
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Product name cannot be empty.",
+      });
+    }
+
+    // Upload replacement image if admin selected one.
+    if (req.file) {
+      uploadedImage = await uploadToCloudinary(
+        req.file.buffer,
+        "product-images"
+      );
+
+      updateData.image = uploadedImage.url;
+      updateData.imagePublicId = uploadedImage.publicId;
     }
 
     if (Object.keys(updateData).length === 0) {
@@ -225,27 +301,24 @@ export const updateProduct = async (req, res) => {
       });
     }
 
-    if (updateData.name !== undefined && !updateData.name.trim()) {
-      return res.status(400).json({
-        success: false,
-        message: "Product name cannot be empty.",
-      });
-    }
+    const oldImagePublicId = product.imagePublicId;
 
-    const product = await Product.findByIdAndUpdate(
-      id,
-      { $set: updateData },
-      {
-        new: true,
-        runValidators: true,
-      },
-    );
+    // Update MongoDB first.
+    Object.assign(product, updateData);
 
-    if (!product) {
-      return res.status(404).json({
-        success: false,
-        message: "Product not found.",
-      });
+    await product.save();
+
+    // Delete old Cloudinary image only after successful DB update.
+    if (
+      uploadedImage &&
+      oldImagePublicId &&
+      oldImagePublicId !== uploadedImage.publicId
+    ) {
+      try {
+        await cloudinary.uploader.destroy(oldImagePublicId);
+      } catch (cleanupError) {
+        console.error("Old Image Cleanup Error:", cleanupError);
+      }
     }
 
     return res.status(200).json({
@@ -256,7 +329,19 @@ export const updateProduct = async (req, res) => {
   } catch (error) {
     console.error("Update Product Error:", error);
 
-    if (error.name === "ValidationError" || error.name === "CastError") {
+    // Clean up new upload if the database update fails.
+    if (uploadedImage?.publicId) {
+      try {
+        await cloudinary.uploader.destroy(uploadedImage.publicId);
+      } catch (cleanupError) {
+        console.error("Cloudinary Cleanup Error:", cleanupError);
+      }
+    }
+
+    if (
+      error.name === "ValidationError" ||
+      error.name === "CastError"
+    ) {
       return res.status(400).json({
         success: false,
         message: error.message,

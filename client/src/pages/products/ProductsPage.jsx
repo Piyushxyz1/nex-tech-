@@ -1,21 +1,20 @@
 
-import React, { useState } from "react";
-
+import React, { useEffect, useState } from "react";
+import useProducts from "../../hooks/useProducts";
 import {
   ArrowRight,
   Zap,
 } from "lucide-react";
-
-import products from "../../assets/productStore/searchItems";
 import "./productPage.css";
 import ProductCard from "../../components/productCard/ProductCard";
-
+import axios from "axios"
+ 
 const ProductPage = () => {
 
+  const {products} = useProducts()
 
   // Selected category
   const [selectedCategory, setSelectedCategory] = useState("All Products");
-
 
   // Get unique categories
   const categories = [
