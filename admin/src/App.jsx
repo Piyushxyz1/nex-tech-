@@ -1,7 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import AdminLogin from "./pages/AdminLogin";
-import AdminDashboard from "./pages/AdminDashboard";
-import AddProduct from "./pages/AddProduct";
+import AdminDashboard from "./pages/AdminDashboard"
 import AdminOrders from "./pages/AdminOrders";
 import AllUsers from "./pages/AllUsers";
 import AddProduct from "./pages/AddProduct";
