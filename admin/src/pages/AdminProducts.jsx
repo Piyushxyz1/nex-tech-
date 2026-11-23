@@ -32,7 +32,7 @@ export default function AdminProducts() {
       setLoading(true);
       setError("");
 
-      const { data } = await api.get("/products"
+      const { data } = await api.get("/products")
       const productList = Array.isArray(data)
         ? data
         : data.products || data.data || [];
