@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
 
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+const MAX_GALLERY_FILES = 6;
+
 const initialForm = {
   name: "",
   category: "",
@@ -17,7 +21,7 @@ const initialForm = {
   warranty: "",
   delivery: "",
   inTheBox: "",
-  galleryImages: "",
+  galleryImageUrls: "",
   isActive: true,
 };
 
@@ -36,10 +40,22 @@ const isValidHttpUrl = (value) => {
   }
 };
 
+const validateImageFile = (file) => {
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    return "Only JPG, PNG, and WEBP images are allowed.";
+  }
+  if (file.size > MAX_FILE_SIZE) {
+    return `"${file.name}" exceeds the 5 MB size limit.`;
+  }
+  return null;
+};
+
 export default function AddProduct() {
   const [form, setForm] = useState(initialForm);
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState("");
+  const [galleryFiles, setGalleryFiles] = useState([]);
+  const [galleryPreviews, setGalleryPreviews] = useState([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
 
@@ -55,6 +71,20 @@ export default function AddProduct() {
     return () => URL.revokeObjectURL(imageUrl);
   }, [image]);
 
+  useEffect(() => {
+    if (!galleryFiles.length) {
+      setGalleryPreviews([]);
+      return;
+    }
+
+    const urls = galleryFiles.map((file) => URL.createObjectURL(file));
+    setGalleryPreviews(urls);
+
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [galleryFiles]);
+
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target;
 
@@ -66,25 +96,11 @@ export default function AddProduct() {
 
   const handleImageChange = (event) => {
     const selectedFile = event.target.files?.[0];
-
     if (!selectedFile) return;
 
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-
-    if (!allowedTypes.includes(selectedFile.type)) {
-      setMessage({
-        type: "error",
-        text: "Please select a JPG, PNG or WEBP image.",
-      });
-      event.target.value = "";
-      return;
-    }
-
-    if (selectedFile.size > 5 * 1024 * 1024) {
-      setMessage({
-        type: "error",
-        text: "Image size must be less than 5 MB.",
-      });
+    const errorMsg = validateImageFile(selectedFile);
+    if (errorMsg) {
+      setMessage({ type: "error", text: errorMsg });
       event.target.value = "";
       return;
     }
@@ -93,13 +109,51 @@ export default function AddProduct() {
     setMessage({ type: "", text: "" });
   };
 
+  const handleGalleryFilesChange = (event) => {
+    const pickedFiles = Array.from(event.target.files || []);
+    if (!pickedFiles.length) return;
+
+    const combined = [...galleryFiles, ...pickedFiles];
+    if (combined.length > MAX_GALLERY_FILES) {
+      setMessage({
+        type: "error",
+        text: `You can upload up to ${MAX_GALLERY_FILES} gallery images.`,
+      });
+      event.target.value = "";
+      return;
+    }
+
+    for (const file of pickedFiles) {
+      const errorMsg = validateImageFile(file);
+      if (errorMsg) {
+        setMessage({ type: "error", text: errorMsg });
+        event.target.value = "";
+        return;
+      }
+    }
+
+    setGalleryFiles(combined);
+    setMessage({ type: "", text: "" });
+    event.target.value = "";
+  };
+
+  const removeGalleryFile = (indexToRemove) => {
+    setGalleryFiles((previous) =>
+      previous.filter((_, index) => index !== indexToRemove)
+    );
+  };
+
   const resetFormState = () => {
     setForm(initialForm);
     setImage(null);
+    setGalleryFiles([]);
     setMessage({ type: "", text: "" });
 
-    const fileInput = document.getElementById("product-image");
-    if (fileInput) fileInput.value = "";
+    const mainInput = document.getElementById("product-image");
+    if (mainInput) mainInput.value = "";
+
+    const galleryInput = document.getElementById("gallery-images-input");
+    if (galleryInput) galleryInput.value = "";
   };
 
   const handleSubmit = async (event) => {
@@ -134,8 +188,8 @@ export default function AddProduct() {
       return;
     }
 
-    const galleryImageUrls = linesToArray(form.galleryImages);
-    const invalidGalleryUrl = galleryImageUrls.find(
+    const parsedGalleryUrls = linesToArray(form.galleryImageUrls);
+    const invalidGalleryUrl = parsedGalleryUrls.find(
       (url) => !isValidHttpUrl(url)
     );
 
@@ -150,6 +204,12 @@ export default function AddProduct() {
     const formData = new FormData();
 
     formData.append("image", image);
+
+    galleryFiles.forEach((file) => {
+      formData.append("galleryImages", file);
+    });
+
+    formData.append("galleryImageUrls", JSON.stringify(parsedGalleryUrls));
     formData.append("name", form.name.trim());
     formData.append("category", form.category.trim());
     formData.append("brand", form.brand.trim());
@@ -165,12 +225,8 @@ export default function AddProduct() {
     formData.append("description", form.description.trim());
     formData.append("specifications", JSON.stringify(specifications));
     formData.append("features", JSON.stringify(linesToArray(form.features)));
-    formData.append(
-      "highlights",
-      JSON.stringify(linesToArray(form.highlights))
-    );
+    formData.append("highlights", JSON.stringify(linesToArray(form.highlights)));
     formData.append("inTheBox", JSON.stringify(linesToArray(form.inTheBox)));
-    formData.append("galleryImages", JSON.stringify(galleryImageUrls));
     formData.append("warranty", form.warranty.trim());
     formData.append("delivery", form.delivery.trim());
     formData.append("isActive", String(form.isActive));
@@ -185,11 +241,7 @@ export default function AddProduct() {
         text: "Product added successfully.",
       });
 
-      setForm(initialForm);
-      setImage(null);
-
-      const fileInput = document.getElementById("product-image");
-      if (fileInput) fileInput.value = "";
+      resetFormState();
     } catch (error) {
       setMessage({
         type: "error",
@@ -416,7 +468,7 @@ export default function AddProduct() {
           <div className="section-heading">
             <div>
               <h2>Additional details</h2>
-              <p>Add specifications and information customers may need.</p>
+              <p>Add specifications, gallery media, and customer info.</p>
             </div>
             <span className="section-number">04</span>
           </div>
@@ -494,18 +546,56 @@ export default function AddProduct() {
             </div>
 
             <div className="form-field full-width">
-              <label htmlFor="galleryImages">Gallery image URLs</label>
+              <label htmlFor="gallery-images-input">
+                Gallery images (upload up to {MAX_GALLERY_FILES})
+              </label>
+              <input
+                id="gallery-images-input"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                onChange={handleGalleryFilesChange}
+              />
+              <small>
+                Selected files are uploaded to Cloudinary when you submit.
+              </small>
+
+              {galleryPreviews.length > 0 && (
+                <div className="gallery-preview-grid">
+                  {galleryPreviews.map((src, index) => (
+                    <div key={src} className="gallery-preview-item">
+                      <img
+                        src={src}
+                        alt={`Gallery preview ${index + 1}`}
+                      />
+                      <button
+                        type="button"
+                        className="remove-image"
+                        onClick={() => removeGalleryFile(index)}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="form-field full-width">
+              <label htmlFor="galleryImageUrls">
+                Additional gallery image URLs (optional)
+              </label>
               <textarea
-                id="galleryImages"
-                name="galleryImages"
-                value={form.galleryImages}
+                id="galleryImageUrls"
+                name="galleryImageUrls"
+                value={form.galleryImageUrls}
                 onChange={handleChange}
-                rows="4"
+                rows="3"
                 placeholder={"Paste external image URLs, one per line"}
               />
               <small>
-                These URLs are saved as provided. They are not uploaded to
-                Cloudinary.
+                Optional external http(s) URLs combined with uploaded gallery
+                images on the backend.
               </small>
             </div>
           </div>

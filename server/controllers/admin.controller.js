@@ -101,13 +101,23 @@ export const getAllUsers = async (req, res) => {
   }
 };
 
+
+const cleanupCloudinaryIds = async (publicIds = []) => {
+  const uniqueIds = [...new Set(publicIds.filter(Boolean))];
+  if (!uniqueIds.length) return;
+
+  await Promise.allSettled(
+    uniqueIds.map((publicId) => cloudinary.uploader.destroy(publicId))
+  );
+};
+
 // =========================
 // CREATE PRODUCT
 // Admin Only
 // =========================
 
 export const createProduct = async (req, res) => {
-  let uploadedImage;
+  const newlyUploadedPublicIds = [];
 
   try {
     const {
@@ -127,7 +137,9 @@ export const createProduct = async (req, res) => {
       warranty,
       delivery,
       inTheBox,
-      galleryImages,
+      galleryImageUrls,
+      galleryImages: rawGalleryImages,
+      isActive,
     } = req.body;
 
     if (
@@ -144,30 +156,63 @@ export const createProduct = async (req, res) => {
       });
     }
 
-    // New product must have an uploaded image.
-    if (!req.file) {
+    const mainFile = req.files?.image?.[0];
+    if (!mainFile) {
       return res.status(400).json({
         success: false,
         message: "Please upload a product image.",
       });
     }
 
-    // Upload image to Cloudinary.
-    uploadedImage = await uploadToCloudinary(
-      req.file.buffer,
+    // 1. Upload main image to Cloudinary
+    const uploadedImage = await uploadToCloudinary(
+      mainFile.buffer,
       "product-images"
     );
+    newlyUploadedPublicIds.push(uploadedImage.publicId);
+
+    // 2. Upload gallery files to Cloudinary in parallel
+    const galleryFiles = req.files?.galleryImages || [];
+    const uploadedGallery = await Promise.all(
+      galleryFiles.map((file) =>
+        uploadToCloudinary(file.buffer, "product-images/gallery")
+      )
+    );
+    uploadedGallery.forEach((item) => {
+      newlyUploadedPublicIds.push(item.publicId);
+    });
+
+    // 3. Merge uploaded gallery URLs + any optional external gallery URLs
+    const parsedExternalUrls = parseFormValue(galleryImageUrls ?? rawGalleryImages);
+    const externalGalleryUrls = Array.isArray(parsedExternalUrls)
+      ? parsedExternalUrls
+      : [];
+
+    const galleryImages = [
+      ...new Set([
+        ...uploadedGallery.map((item) => item.url),
+        ...externalGalleryUrls,
+      ]),
+    ];
+
+    const galleryImagePublicIds = uploadedGallery.map((item) => item.publicId);
+
+    const parsedOffer = parseFormValue(onOffer);
+    const parsedActive = parseFormValue(isActive);
 
     const product = await Product.create({
       name: name.trim(),
       category: category.trim(),
       brand: brand.trim(),
-      price,
-      originalPrice,
-      discount,
-      onOffer: parseFormValue(onOffer),
-      rating,
-      stock,
+      price: Number(price),
+      originalPrice:
+        originalPrice !== undefined && originalPrice !== ""
+          ? Number(originalPrice)
+          : null,
+      discount: discount !== undefined && discount !== "" ? Number(discount) : 0,
+      onOffer: typeof parsedOffer === "boolean" ? parsedOffer : parsedOffer === "true",
+      rating: rating !== undefined && rating !== "" ? Number(rating) : 0,
+      stock: Number(stock),
 
       image: uploadedImage.url,
       imagePublicId: uploadedImage.publicId,
@@ -176,12 +221,14 @@ export const createProduct = async (req, res) => {
       specifications: parseFormValue(specifications) || {},
       features: parseFormValue(features) || [],
       highlights: parseFormValue(highlights) || [],
-      warranty,
-      delivery,
+      warranty: warranty?.trim() || "",
+      delivery: delivery?.trim() || "",
       inTheBox: parseFormValue(inTheBox) || [],
 
-      // Preserve external gallery image URLs.
-      galleryImages: parseFormValue(galleryImages) || [],
+      galleryImages,
+      galleryImagePublicIds,
+      isActive:
+        typeof parsedActive === "boolean" ? parsedActive : parsedActive !== "false",
     });
 
     return res.status(201).json({
@@ -192,14 +239,7 @@ export const createProduct = async (req, res) => {
   } catch (error) {
     console.error("Create Product Error:", error);
 
-    // Remove uploaded image if database creation fails.
-    if (uploadedImage?.publicId) {
-      try {
-        await cloudinary.uploader.destroy(uploadedImage.publicId);
-      } catch (cleanupError) {
-        console.error("Cloudinary Cleanup Error:", cleanupError);
-      }
-    }
+    await cleanupCloudinaryIds(newlyUploadedPublicIds);
 
     if (error.name === "ValidationError") {
       return res.status(400).json({
@@ -215,14 +255,13 @@ export const createProduct = async (req, res) => {
   }
 };
 
-
 // =========================
 // UPDATE PRODUCT
 // Admin Only
 // =========================
 
 export const updateProduct = async (req, res) => {
-  let uploadedImage;
+  const newlyUploadedPublicIds = [];
 
   try {
     const { id } = req.params;
@@ -274,8 +313,7 @@ export const updateProduct = async (req, res) => {
 
     if (
       updateData.name !== undefined &&
-      (typeof updateData.name !== "string" ||
-        !updateData.name.trim())
+      (typeof updateData.name !== "string" || !updateData.name.trim())
     ) {
       return res.status(400).json({
         success: false,
@@ -283,15 +321,51 @@ export const updateProduct = async (req, res) => {
       });
     }
 
-    // Upload replacement image if admin selected one.
-    if (req.file) {
-      uploadedImage = await uploadToCloudinary(
-        req.file.buffer,
+    const oldImagePublicId = product.imagePublicId;
+    const oldGalleryPublicIds = [...(product.galleryImagePublicIds || [])];
+
+    // Upload replacement main image if provided
+    const mainFile = req.files?.image?.[0];
+    let uploadedMainImage = null;
+    if (mainFile) {
+      uploadedMainImage = await uploadToCloudinary(
+        mainFile.buffer,
         "product-images"
       );
+      newlyUploadedPublicIds.push(uploadedMainImage.publicId);
+      updateData.image = uploadedMainImage.url;
+      updateData.imagePublicId = uploadedMainImage.publicId;
+    }
 
-      updateData.image = uploadedImage.url;
-      updateData.imagePublicId = uploadedImage.publicId;
+    // Upload new gallery images if provided
+    const galleryFiles = req.files?.galleryImages || [];
+    if (galleryFiles.length > 0) {
+      const uploadedGallery = await Promise.all(
+        galleryFiles.map((file) =>
+          uploadToCloudinary(file.buffer, "product-images/gallery")
+        )
+      );
+      uploadedGallery.forEach((item) => {
+        newlyUploadedPublicIds.push(item.publicId);
+      });
+
+      const existingGalleryUrls = Array.isArray(updateData.galleryImages)
+        ? updateData.galleryImages
+        : product.galleryImages || [];
+
+      updateData.galleryImages = [
+        ...new Set([
+          ...existingGalleryUrls,
+          ...uploadedGallery.map((item) => item.url),
+        ]),
+      ];
+
+      updateData.galleryImagePublicIds = [
+        ...new Set([
+          ...oldGalleryPublicIds,
+          ...uploadedGallery.map((item) => item.publicId),
+        ]),
+      ];
     }
 
     if (Object.keys(updateData).length === 0) {
@@ -301,24 +375,16 @@ export const updateProduct = async (req, res) => {
       });
     }
 
-    const oldImagePublicId = product.imagePublicId;
-
-    // Update MongoDB first.
     Object.assign(product, updateData);
-
     await product.save();
 
-    // Delete old Cloudinary image only after successful DB update.
+    // Delete replaced main image only after DB save succeeds
     if (
-      uploadedImage &&
+      uploadedMainImage &&
       oldImagePublicId &&
-      oldImagePublicId !== uploadedImage.publicId
+      oldImagePublicId !== uploadedMainImage.publicId
     ) {
-      try {
-        await cloudinary.uploader.destroy(oldImagePublicId);
-      } catch (cleanupError) {
-        console.error("Old Image Cleanup Error:", cleanupError);
-      }
+      await cleanupCloudinaryIds([oldImagePublicId]);
     }
 
     return res.status(200).json({
@@ -329,19 +395,9 @@ export const updateProduct = async (req, res) => {
   } catch (error) {
     console.error("Update Product Error:", error);
 
-    // Clean up new upload if the database update fails.
-    if (uploadedImage?.publicId) {
-      try {
-        await cloudinary.uploader.destroy(uploadedImage.publicId);
-      } catch (cleanupError) {
-        console.error("Cloudinary Cleanup Error:", cleanupError);
-      }
-    }
+    await cleanupCloudinaryIds(newlyUploadedPublicIds);
 
-    if (
-      error.name === "ValidationError" ||
-      error.name === "CastError"
-    ) {
+    if (error.name === "ValidationError" || error.name === "CastError") {
       return res.status(400).json({
         success: false,
         message: error.message,
@@ -354,6 +410,7 @@ export const updateProduct = async (req, res) => {
     });
   }
 };
+
 
 // =========================
 // DELETE PRODUCT
@@ -432,7 +489,7 @@ export const getAllOrders = async (req, res) => {
 export const updateOrderStatus = async (req, res) => {
   const { status } = req.body;
   const {id} = req.params
-  console.log(id);
+
 
   try {
     const updateOrder = await Order.findByIdAndUpdate(

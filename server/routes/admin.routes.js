@@ -1,10 +1,16 @@
 import express from "express";
 import auth from "../middleware/auth.js";
 import admin from "../middleware/admin.js";
-import { adminlogin } from "../controllers/admin.controller.js";
-import { createProduct,updateProduct,deleteProduct } from "../controllers/admin.controller.js";
-import { getAllOrders,getAllUsers,updateOrderStatus } from "../controllers/admin.controller.js";
-import upload from "../middleware/upload.js";
+import {
+  adminlogin,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+  getAllOrders,
+  getAllUsers,
+  updateOrderStatus,
+} from "../controllers/admin.controller.js";
+import { productUploadMiddleware } from "../middleware/upload.js";
 
 const adminRouter = express.Router();
 
@@ -21,23 +27,31 @@ adminRouter.get("/test", auth, admin, (req, res) => {
   });
 });
 
-//Admin-only  - Authentication
+// Admin-only - Authentication
+adminRouter.post("/login", adminlogin);
 
-adminRouter.post("/login",adminlogin)
+// Admin-only - All registered users
+adminRouter.get("/all-users", auth, admin, getAllUsers);
 
-// Admin - only  - All registered users
-
-adminRouter.get("/all-users",auth, admin,getAllUsers)
-
-
-// Admin-only routes - Create Product
-adminRouter.post("/create-product", auth, admin,  upload.single("image"), createProduct);
-adminRouter.put("/:id", auth, admin,  upload.single("image"), updateProduct);
+// Admin-only routes - Products
+adminRouter.post(
+  "/create-product",
+  auth,
+  admin,
+  productUploadMiddleware,
+  createProduct
+);
+adminRouter.put(
+  "/:id",
+  auth,
+  admin,
+  productUploadMiddleware,
+  updateProduct
+);
 adminRouter.delete("/:id", auth, admin, deleteProduct);
 
-// Admin Routes  - Orders list
-adminRouter.get("/allorders",auth,admin,getAllOrders)
-adminRouter.patch("/update-order/:id",auth,admin,updateOrderStatus)
-
+// Admin Routes - Orders list
+adminRouter.get("/allorders", auth, admin, getAllOrders);
+adminRouter.patch("/update-order/:id", auth, admin, updateOrderStatus);
 
 export default adminRouter;

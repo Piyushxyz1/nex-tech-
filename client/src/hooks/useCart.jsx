@@ -79,7 +79,7 @@ const useCart = () => {
       const response = await axios.post(
         `${API_URL}/api/cart/add`,
         {
-          id: product.id,
+          id: product._id,
           name: product.name,
           image: product.image,
           // price: product.price,
