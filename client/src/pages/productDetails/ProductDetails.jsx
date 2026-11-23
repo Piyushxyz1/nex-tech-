@@ -50,9 +50,7 @@ const ProductDetails = () => {
     }
 
     try {
-      console.log("Selected Product:", selectedProduct);
-      console.log("MongoDB ID:", selectedProduct?._id);
-      console.log("ID Type:", typeof selectedProduct?._id);
+     
       const response = await axios.post(
         `${API_URL}/api/cart/add`,
         {

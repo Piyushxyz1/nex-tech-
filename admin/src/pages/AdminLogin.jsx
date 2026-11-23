@@ -24,7 +24,6 @@ export default function AdminLogin() {
         password,
       });
 
-      console.log(data)
 
       if (!data.token) {
         throw new Error("Authentication token was not returned.");
