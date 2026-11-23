@@ -42,7 +42,6 @@ export default function AdminDashboard() {
      try {
       const response = await api.get("/admin/allorders")
        const orders = response.data.orders
-       console.log(orders)
        setOrder(orders)
        
      } catch (error) {

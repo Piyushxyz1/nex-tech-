@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import useProducts from "../../hooks/useProducts";
 import {
   ArrowRight,
@@ -7,13 +7,10 @@ import {
 } from "lucide-react";
 import "./productPage.css";
 import ProductCard from "../../components/productCard/ProductCard";
-import axios from "axios"
- 
+
 const ProductPage = () => {
+  const { products, loading, error } = useProducts();
 
-  const {products} = useProducts()
-
-  // Selected category
   const [selectedCategory, setSelectedCategory] = useState("All Products");
 
   // Get unique categories
@@ -22,7 +19,7 @@ const ProductPage = () => {
     ...new Set(products.map((product) => product.category)),
   ];
 
-  // Filter products according to clicked category
+  // Filter products
   const filteredProducts =
     selectedCategory === "All Products"
       ? products
@@ -53,39 +50,60 @@ const ProductPage = () => {
         </div>
 
         <div className="product-count">
-          <strong>{filteredProducts.length}</strong>
+          <strong>{loading ? "..." : filteredProducts.length}</strong>
           <span>Products</span>
         </div>
       </div>
 
       {/* CATEGORY FILTER */}
-      <div className="product-categories">
-        {categories.map((category) => (
-          <button
-            key={category}
-            className={
-              selectedCategory === category
-                ? "category-active"
-                : ""
-            }
-            onClick={() => setSelectedCategory(category)}
-          >
-            {category}
-          </button>
-        ))}
-      </div>
+      {!loading && !error && (
+        <div className="product-categories">
+          {categories.map((category) => (
+            <button
+              key={category}
+              className={
+                selectedCategory === category
+                  ? "category-active"
+                  : ""
+              }
+              onClick={() => setSelectedCategory(category)}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* LOADING STATE */}
+      {loading && (
+        <div className="products-loading">
+          <div className="products-spinner"></div>
+          <p>Loading products...</p>
+        </div>
+      )}
+
+      {/* ERROR STATE */}
+      {!loading && error && (
+        <div className="no-products">
+          <h3>Unable to load products</h3>
+          <p>Please try again later.</p>
+        </div>
+      )}
 
       {/* PRODUCT GRID */}
-      <div className="product-grid">
-
-        {filteredProducts.map((product,index) => (
-          <ProductCard key={index} product = {product}/>
-        ))}
-
-      </div>
+      {!loading && !error && filteredProducts.length > 0 && (
+        <div className="product-grid">
+          {filteredProducts.map((product) => (
+            <ProductCard
+              key={product._id}
+              product={product}
+            />
+          ))}
+        </div>
+      )}
 
       {/* NO PRODUCTS MESSAGE */}
-      {filteredProducts.length === 0 && (
+      {!loading && !error && filteredProducts.length === 0 && (
         <div className="no-products">
           <h3>No products found</h3>
           <p>
@@ -96,24 +114,19 @@ const ProductPage = () => {
 
       {/* BOTTOM CTA */}
       <div className="products-bottom">
-
         <div>
-
           <span className="products-bottom-icon">
             <Zap size={18} />
           </span>
 
           <div>
-            <h3>
-              Built for what's next.
-            </h3>
+            <h3>Built for what's next.</h3>
 
             <p>
               Performance, innovation and reliability
               in one ecosystem.
             </p>
           </div>
-
         </div>
 
         <button
@@ -128,7 +141,6 @@ const ProductPage = () => {
           Explore Collection
           <ArrowRight size={17} />
         </button>
-
       </div>
 
     </section>
@@ -136,4 +148,3 @@ const ProductPage = () => {
 };
 
 export default ProductPage;
-
