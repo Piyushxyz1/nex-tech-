@@ -4,6 +4,7 @@ import AdminDashboard from "./pages/AdminDashboard"
 import AdminOrders from "./pages/AdminOrders";
 import AllUsers from "./pages/AllUsers";
 import AddProduct from "./pages/AddProduct";
+import AdminProducts from "./pages/AdminProducts";
 
 
 
