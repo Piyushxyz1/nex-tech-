@@ -86,7 +86,7 @@ export default function AdminProducts() {
 
     try {
       setDeletingId(product._id);
-      await api.delete(`/products/${product._id}`);
+      await api.delete(`/admin/${product._id}`);
 
       setProducts((current) =>
         current.filter((item) => item._id !== product._id)
