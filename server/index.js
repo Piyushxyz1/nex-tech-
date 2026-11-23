@@ -12,8 +12,17 @@ import productRoutes from "./routes/product.routes.js";
 configDotenv()
 
 const app = express();
-app.use(cors({ origin: [process.env.admin_url,process.env.frontend_url,"http://localhost:5173","http://localhost:5174"] }));
-
+app.use(
+  cors({
+    origin: [
+      process.env.admin_url,
+      process.env.frontend_url,
+      "http://localhost:5173",
+      "http://localhost:5174",
+    ],
+    credentials: true,
+  })
+);
 const PORT = process.env.PORT || 8000;
 
 app.use(express.json());
