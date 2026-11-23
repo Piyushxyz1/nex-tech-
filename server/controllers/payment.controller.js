@@ -11,9 +11,47 @@ export const createRazorpayOrder = async (req, res) => {
     key_id: process.env.RAZORPAY_KEY_ID,
     key_secret: process.env.RAZORPAY_KEY_SECRET,
   });
-  
+
   try {
     const userId = req.userId;
+    const { shippingDetails } = req.body;
+
+    // Validate required shipping & contact details
+    const fullName = shippingDetails?.fullName?.trim();
+    const email = shippingDetails?.email?.trim() || "";
+    const phone = shippingDetails?.phone?.trim();
+    const addressLine1 = shippingDetails?.addressLine1?.trim();
+    const city = shippingDetails?.city?.trim();
+    const state = shippingDetails?.state?.trim();
+    const postalCode = shippingDetails?.postalCode?.trim();
+
+    if (!fullName || !phone || !addressLine1 || !city || !state || !postalCode) {
+      return res.status(400).json({
+        success: false,
+        message: "Complete delivery address and contact details are required",
+      });
+    }
+
+    if (!/^[6-9]\d{9}$/.test(phone)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid 10-digit mobile number",
+      });
+    }
+
+    if (!/^\d{6}$/.test(postalCode)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid 6-digit PIN code",
+      });
+    }
+
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid email address",
+      });
+    }
 
     const cart = await Cart.findOne({ userId });
 
@@ -30,16 +68,34 @@ export const createRazorpayOrder = async (req, res) => {
       0,
     );
 
+    if (totalAmount <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order total",
+      });
+    }
+
     const razorpayOrder = await razorpay.orders.create({
       amount: Math.round(totalAmount * 100),
       currency: "INR",
       receipt: `receipt_${Date.now()}`,
     });
 
-    // Create pending order
+    const sanitizedShippingDetails = {
+      fullName,
+      email,
+      phone,
+      addressLine1,
+      city,
+      state,
+      postalCode,
+    };
+
+    // Create pending order with shipping details snapshot
     const order = await Order.create({
       userId,
       items: cart.items,
+      shippingDetails: sanitizedShippingDetails,
       totalAmount,
       paymentMethod: "razorpay",
       paymentStatus: "pending",
@@ -54,6 +110,7 @@ export const createRazorpayOrder = async (req, res) => {
       amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
       key: process.env.RAZORPAY_KEY_ID,
+      shippingDetails: order.shippingDetails,
     });
   } catch (error) {
     console.error("Create Razorpay Order Error:", error);

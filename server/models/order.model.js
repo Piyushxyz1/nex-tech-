@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const orderItemSchema = new mongoose.Schema(
@@ -34,6 +33,55 @@ const orderItemSchema = new mongoose.Schema(
   }
 );
 
+const shippingDetailsSchema = new mongoose.Schema(
+  {
+    fullName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    email: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    phone: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    addressLine1: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    city: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    state: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    postalCode: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+  },
+  {
+    _id: false,
+  }
+);
+
 const orderSchema = new mongoose.Schema(
   {
     userId: {
@@ -44,6 +92,11 @@ const orderSchema = new mongoose.Schema(
 
     items: {
       type: [orderItemSchema],
+      required: true,
+    },
+
+    shippingDetails: {
+      type: shippingDetailsSchema,
       required: true,
     },
 
@@ -91,8 +144,6 @@ const orderSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
-
-  
   },
   {
     timestamps: true,
@@ -102,4 +153,3 @@ const orderSchema = new mongoose.Schema(
 const Order = mongoose.model("Order", orderSchema);
 
 export default Order;
-
