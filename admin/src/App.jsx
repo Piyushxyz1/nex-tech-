@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
-import AdminProducts from "./pages/AdminProducts";
+import AddProduct from "./pages/AddProduct";
 import AdminOrders from "./pages/AdminOrders";
 import AllUsers from "./pages/AllUsers";
 import AddProduct from "./pages/AddProduct";
@@ -30,9 +30,9 @@ export default function App() {
         <Route
           path="/products"
           element={
-            <ProtectedRoute>
+            
               <AdminProducts />
-            </ProtectedRoute>
+            
           }
         />
         <Route
