@@ -27,73 +27,62 @@ const accessories = [
   },
 ];
 
-const extendedAccessories = [
-  ...accessories,
-  ...accessories,
-  ...accessories,
-];
-
 const Accessories = () => {
   const [accessoryIndex, setAccessoryIndex] = useState(0);
   const [accessoryStep, setAccessoryStep] = useState(0);
 
   const accessoryTrackRef = useRef(null);
 
-  /*
-   * Accessory slider calculations.
-   */
+  // Calculate the actual distance between two slides.
   const updateAccessoryStep = () => {
-    if (!accessoryTrackRef.current) return;
+    const track = accessoryTrackRef.current;
 
-    const firstSlide =
-      accessoryTrackRef.current.querySelector(
-        ".accessory-slide"
-      );
+    if (!track) return;
 
-    if (!firstSlide) return;
+    const slides = track.querySelectorAll(".accessory-slide");
 
-    const slideWidth =
-      firstSlide.getBoundingClientRect().width;
+    if (slides.length < 2) return;
 
-    const styles = window.getComputedStyle(
-      accessoryTrackRef.current
-    );
+    const firstSlide = slides[0].getBoundingClientRect();
+    const secondSlide = slides[1].getBoundingClientRect();
 
-    const gap = parseFloat(styles.gap) || 0;
+    const step = secondSlide.left - firstSlide.left;
 
-    setAccessoryStep(slideWidth + gap);
+    if (step > 0) {
+      setAccessoryStep(step);
+    }
   };
 
+  // Update slide distance when the component mounts or window resizes.
   useEffect(() => {
     updateAccessoryStep();
 
-    window.addEventListener(
-      "resize",
-      updateAccessoryStep
-    );
+    window.addEventListener("resize", updateAccessoryStep);
 
     return () => {
-      window.removeEventListener(
-        "resize",
-        updateAccessoryStep
-      );
+      window.removeEventListener("resize", updateAccessoryStep);
     };
   }, []);
 
+  // Move to the next slide.
   const nextAccessory = () => {
     setAccessoryIndex((prev) =>
-      Math.min(prev + 1, accessories.length)
+      Math.min(prev + 1, accessories.length - 1)
     );
   };
 
+  // Move to the previous slide.
   const previousAccessory = () => {
     setAccessoryIndex((prev) =>
       Math.max(prev - 1, 0)
     );
   };
 
+  // Navigate directly to a selected slide.
   const goToAccessory = (index) => {
-    setAccessoryIndex(index);
+    setAccessoryIndex(
+      Math.max(0, Math.min(index, accessories.length - 1))
+    );
   };
 
   return (
@@ -122,12 +111,11 @@ const Accessories = () => {
       </div>
 
       <div className="accessories-carousel-wrapper">
-        <div
-          className="accessories-carousel"
-          ref={accessoryTrackRef}
-        >
+        <div className="accessories-carousel">
+
           <motion.div
             className="accessories-track"
+            ref={accessoryTrackRef}
             animate={{
               x: -(accessoryIndex * accessoryStep),
             }}
@@ -136,56 +124,53 @@ const Accessories = () => {
               ease: [0.22, 1, 0.36, 1],
             }}
           >
-            {extendedAccessories.map(
-              (item, index) => (
-                <article
-                  className="accessory-slide"
-                  key={`${item.title}-${index}`}
-                >
-                  <div className="accessory-image">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      loading={
-                        index < 2
-                          ? "eager"
-                          : "lazy"
-                      }
-                      decoding="async"
-                      draggable="false"
-                    />
+            {accessories.map((item, index) => (
+              <article
+                className="accessory-slide"
+                key={item.title}
+              >
+                <div className="accessory-image">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    loading={index === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                    draggable="false"
+                  />
+                </div>
+
+                <div className="accessory-info">
+                  <h3>{item.title}</h3>
+
+                  <div className="accessory-pricing">
+                    <strong>{item.price}</strong>
+
+                    {item.note && (
+                      <span className="accessory-price-note">
+                        {item.note}
+                      </span>
+                    )}
                   </div>
-
-                  <div className="accessory-info">
-                    <h3>{item.title}</h3>
-
-                    <div className="accessory-pricing">
-                      <strong>
-                        {item.price}
-                      </strong>
-
-                      {item.note && (
-                        <span className="accessory-price-note">
-                          {item.note}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              )
-            )}
+                </div>
+              </article>
+            ))}
           </motion.div>
+
         </div>
 
         <button
+          type="button"
           className="custom-slider-btn"
           onClick={previousAccessory}
+          disabled={accessoryIndex === 0}
           aria-label="Previous accessory"
         />
 
         <button
+          type="button"
           className="custom-slider-btn"
           onClick={nextAccessory}
+          disabled={accessoryIndex === accessories.length - 1}
           aria-label="Next accessory"
         />
       </div>
@@ -193,18 +178,14 @@ const Accessories = () => {
       <div className="accessory-dots">
         {accessories.map((_, index) => (
           <button
+            type="button"
             key={index}
             className={`accessory-dot ${
-              accessoryIndex === index
-                ? "active"
-                : ""
+              accessoryIndex === index ? "active" : ""
             }`}
-            onClick={() =>
-              goToAccessory(index)
-            }
-            aria-label={`Go to slide ${
-              index + 1
-            }`}
+            onClick={() => goToAccessory(index)}
+            aria-label={`Go to slide ${index + 1}`}
+            aria-current={accessoryIndex === index ? "true" : undefined}
           />
         ))}
       </div>
