@@ -8,9 +8,6 @@
   color: #fff;
 }
 
-/* =========================================================
-   SHARED STYLES
-   ========================================================= */
 
 .accessories-section-label {
   display: inline-block;
@@ -60,13 +57,7 @@
   transform: translateY(-3px);
 }
 
-/* =========================================================
-   HERO SECTION
-   ========================================================= */
 
-/* =========================================================
-   ACCESSORIES HERO - IMAGE + PREMIUM GRADIENT
-   ========================================================= */
 
 .accessories-hero {
   min-height: 730px;
@@ -273,9 +264,6 @@
   letter-spacing: 2px;
 }
 
-/* =========================================================
-   INTRODUCTION
-   ========================================================= */
 
 .accessories-intro {
   display: grid;
@@ -304,9 +292,6 @@
   margin: 0 0 18px;
 }
 
-/* =========================================================
-   VISUAL COLLECTION
-   ========================================================= */
 
 .accessories-visual-section {
   padding: 110px 8%;
@@ -433,9 +418,7 @@
     url("https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=1000&q=90");
 }
 
-/* =========================================================
-   FEATURES
-   ========================================================= */
+
 
 .accessories-features {
   padding: 120px 10%;
@@ -506,9 +489,6 @@
   margin: 0;
 }
 
-/* =========================================================
-   PRODUCTS SECTION
-   ========================================================= */
 
 .accessories-products {
   padding: 110px 7%;
@@ -595,9 +575,6 @@
   margin: 0 auto;
 }
 
-/* =========================================================
-   WHY ACCESSORIES SECTION
-   ========================================================= */
 
 .accessories-why-section {
   display: grid;
@@ -699,9 +676,6 @@
   gap: 16px;
 }
 
-/* =========================================================
-   BOTTOM CTA
-   ========================================================= */
 
 .accessories-bottom-cta {
   position: relative;
@@ -752,9 +726,6 @@
   position: relative;
 }
 
-/* =========================================================
-   RESPONSIVE - TABLETS
-   ========================================================= */
 
 @media (max-width: 1100px) {
   .accessories-hero {
@@ -798,9 +769,6 @@
   }
 }
 
-/* =========================================================
-   RESPONSIVE - MOBILE
-   ========================================================= */
 
 @media (max-width: 768px) {
   .accessories-hero {
@@ -919,9 +887,6 @@
   }
 }
 
-/* =========================================================
-   RESPONSIVE - SMALL MOBILE
-   ========================================================= */
 
 @media (max-width: 480px) {
   .accessories-hero {
@@ -993,9 +958,7 @@
   }
 }
 
-/* =========================================================
-   ACCESSIBILITY
-   ========================================================= */
+
 
 @media (prefers-reduced-motion: reduce) {
   .accessories-page *,
@@ -1005,4 +968,181 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: clip;
+}
+
+.accessories-page {
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+  overflow-x: clip;
+  --section-gutter: clamp(24px, 6vw, 96px);
+  --content-width: 1440px;
+}
+
+.accessories-page img,
+.accessories-page video {
+  max-width: 100%;
+}
+
+/* Use the same responsive left and right spacing as Offers. */
+.accessories-hero,
+.accessories-intro,
+.accessories-visual-section,
+.accessories-features,
+.accessories-products,
+.accessories-why-section,
+.accessories-bottom-cta {
+  padding-left: var(--section-gutter);
+  padding-right: var(--section-gutter);
+}
+
+/* Center the main content and keep it from becoming too wide. */
+.accessories-hero-content,
+.accessories-intro,
+.accessories-visual-header,
+.accessories-visual-grid,
+.accessories-features-heading,
+.accessories-feature-grid,
+.accessories-products-header,
+.accessories-products .product-grid,
+.accessories-empty-state {
+  width: 100%;
+  max-width: var(--content-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Keep the intro columns balanced at the same content width. */
+.accessories-intro {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(32px, 6vw, 88px);
+}
+
+/* Keep collection and feature grids aligned with their headings. */
+.accessories-visual-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.accessories-feature-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Use the same maximum width for product heading and product cards. */
+.accessories-products .product-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Keep the split image/content section within the same page gutters. */
+.accessories-why-section {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(32px, 6vw, 88px);
+}
+
+.accessories-why-image,
+.accessories-why-content {
+  min-width: 0;
+}
+
+.accessories-why-content {
+  padding: clamp(48px, 6vw, 84px) 0;
+}
+
+@media (max-width: 1100px) {
+  .accessories-page {
+    --section-gutter: clamp(24px, 5vw, 56px);
+  }
+
+  .accessories-feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .accessories-products .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .accessories-page {
+    --section-gutter: 24px;
+  }
+
+  .accessories-intro {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .accessories-visual-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .accessories-feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .accessories-products .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .accessories-products-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .accessories-product-count {
+    align-items: flex-start;
+  }
+
+  .accessories-why-section {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .accessories-why-content {
+    padding: 64px 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .accessories-page {
+    --section-gutter: 16px;
+  }
+
+  .accessories-products .product-grid {
+    gap: 12px;
+  }
+
+  .accessories-feature-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.accessories-track {
+  display: flex;
+  width: max-content;
+  gap: 0;
+}
+
+.accessory-slide {
+  flex: 0 0 100vw;
+  width: 100vw;
+  min-width: 100vw;
 }

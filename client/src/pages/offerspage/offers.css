@@ -302,16 +302,11 @@
 }
 
 .hero-scroll-indicator span {
-  width: 35px;
+  width: 20px;
   height: 1px;
 
   background: #1688ef;
 }
-
-
-/* =========================================================
-   INTRODUCTION
-   ========================================================= */
 
 .offers-intro {
   display: grid;
@@ -366,9 +361,6 @@
 }
 
 
-/* =========================================================
-   FEATURED DEAL BANNER
-   ========================================================= */
 
 .offers-feature {
   position: relative;
@@ -546,9 +538,6 @@
 }
 
 
-/* =========================================================
-   OFFERS PRODUCT SECTION
-   ========================================================= */
 
 .offers-section {
   padding: 115px 6%;
@@ -717,9 +706,6 @@
 }
 
 
-/* =========================================================
-   NO OFFERS
-   ========================================================= */
 
 .no-offers {
   max-width: 1400px;
@@ -781,10 +767,6 @@
   line-height: 1.9;
 }
 
-
-/* =========================================================
-   BENEFITS
-   ========================================================= */
 
 .offers-benefits {
   padding: 120px 8%;
@@ -940,10 +922,6 @@
   line-height: 1.9;
 }
 
-
-/* =========================================================
-   SHOPPING EXPERIENCE
-   ========================================================= */
 
 .offers-experience {
   display: grid;
@@ -1225,10 +1203,6 @@
 }
 
 
-/* =========================================================
-   RESPONSIVE - MOBILE / SMALL TABLETS
-   ========================================================= */
-
 @media (max-width: 768px) {
 
   .offers-hero {
@@ -1378,10 +1352,6 @@
   }
 }
 
-
-/* =========================================================
-   SMALL MOBILE
-   ========================================================= */
 
 @media (max-width: 480px) {
 
@@ -1568,4 +1538,118 @@
     animation-duration: 0.01ms !important;
   }
 
+}
+
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: clip;
+}
+
+.offers-page {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  --section-gutter: clamp(24px, 6vw, 96px);
+  --content-width: 1440px;
+}
+
+/* Consistent horizontal section edges */
+.offers-hero,
+.offers-intro,
+.offers-section,
+.offers-benefits,
+.offers-experience,
+.offers-cta {
+  padding-inline: var(--section-gutter);
+}
+
+/* Shared content width and centered alignment */
+.offers-hero-content,
+.offers-intro,
+.offers-heading,
+.offers-grid,
+.offers-section-footer,
+.no-offers,
+.benefits-heading,
+.benefits-grid,
+.experience-content {
+  width: 100%;
+  max-width: var(--content-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.offers-intro {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(32px, 6vw, 88px);
+}
+
+.offers-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.offers-feature {
+  width: calc(100% - (2 * var(--section-gutter)));
+  max-width: var(--content-width);
+  margin: 40px auto;
+}
+
+@media (max-width: 1100px) {
+  .offers-page {
+    --section-gutter: clamp(24px, 5vw, 56px);
+  }
+
+  .offers-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .offers-page {
+    --section-gutter: 24px;
+  }
+
+  .offers-intro {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .offers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .offers-heading {
+    align-items: flex-start;
+  }
+
+  .offers-feature {
+    width: calc(100% - 48px);
+  }
+}
+
+@media (max-width: 480px) {
+  .offers-page {
+    --section-gutter: 16px;
+  }
+
+  .offers-grid {
+    gap: 12px;
+  }
+
+  .offers-feature {
+    width: calc(100% - 32px);
+  }
 }
