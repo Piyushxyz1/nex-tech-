@@ -1,9 +1,3 @@
-
-/* =========================================================
-   NEXORA WELCOME PAGE
-   BLACK / WHITE / NEXORA BLUE
-   ========================================================= */
-
 * {
   box-sizing: border-box;
 }
@@ -16,9 +10,7 @@
   overflow-x: hidden;
 }
 
-/* =========================================================
-   NAVBAR
-   ========================================================= */
+
 
 .welcome-navbar {
   position: absolute;
@@ -105,9 +97,7 @@
 }
 
 
-/* =========================================================
-   HERO
-   ========================================================= */
+
 
 .welcome-hero {
   position: relative;
@@ -129,9 +119,7 @@
 }
 
 
-/* =========================================================
-   HERO BACKGROUND IMAGE
-   ========================================================= */
+
 
 .welcome-hero-visual {
   position: absolute;
@@ -186,10 +174,7 @@
 }
 
 
-/*
-   This is what makes the image feel like a BACKGROUND
-   instead of a rectangular photo.
-*/
+
 
 .welcome-image-overlay {
   position: absolute;
@@ -216,9 +201,7 @@
 }
 
 
-/* =========================================================
-   HERO CONTENT
-   ========================================================= */
+
 
 .welcome-hero-content {
   position: relative;
@@ -282,9 +265,7 @@
 }
 
 
-/* =========================================================
-   HERO BUTTONS
-   ========================================================= */
+
 
 .welcome-hero-buttons {
   display: flex;
@@ -340,9 +321,7 @@
 }
 
 
-/* =========================================================
-   TRUST
-   ========================================================= */
+
 
 .welcome-trust {
   display: flex;
@@ -367,23 +346,14 @@
 }
 
 
-/* =========================================================
-   HIDE FLOATING CARD
-   =========================================================
 
-   Image is now the hero background.
-   The old floating rectangle is removed visually
-   without changing JSX/class names/functionality.
-*/
 
 .welcome-floating-card {
   display: none;
 }
 
 
-/* =========================================================
-   CATEGORIES
-   ========================================================= */
+
 
 .welcome-categories {
   position: relative;
@@ -432,9 +402,7 @@
 }
 
 
-/* =========================================================
-   CATEGORY GRID
-   ========================================================= */
+
 
 .welcome-category-grid {
   display: grid;
@@ -524,9 +492,7 @@
 }
 
 
-/* =========================================================
-   CTA
-   ========================================================= */
+
 
 .welcome-cta {
   position: relative;
@@ -586,9 +552,7 @@
 }
 
 
-/* =========================================================
-   FOOTER
-   ========================================================= */
+
 
 .welcome-footer {
   min-height: 100px;
@@ -634,9 +598,7 @@
 }
 
 
-/* =========================================================
-   RESPONSIVE
-   ========================================================= */
+
 
 @media (max-width: 1024px) {
   .welcome-hero {
@@ -819,9 +781,7 @@
 }
 
 
-/* =========================================================
-   REDUCED MOTION
-   ========================================================= */
+
 
 @media (prefers-reduced-motion: reduce) {
   .welcome-category-card img,
@@ -832,3 +792,134 @@
   }
 }
 
+/* Layout consistency */
+:root {
+  --welcome-section-gutter: clamp(24px, 6vw, 96px);
+  --welcome-content-width: 1440px;
+  --welcome-outer-gutter: max(
+    var(--welcome-section-gutter),
+    calc((100vw - var(--welcome-content-width)) / 2)
+  );
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: clip;
+}
+
+.welcome-page {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.welcome-navbar,
+.welcome-footer {
+  padding-inline: var(--welcome-outer-gutter);
+}
+
+.welcome-hero {
+  width: 100%;
+  max-width: 100%;
+}
+
+.welcome-hero-content {
+  width: min(650px, calc(100% - (2 * var(--welcome-section-gutter))));
+  margin-left: var(--welcome-outer-gutter);
+}
+
+.welcome-categories {
+  padding-inline: var(--welcome-section-gutter);
+}
+
+.welcome-section-heading,
+.welcome-category-grid {
+  width: 100%;
+  max-width: var(--welcome-content-width);
+  margin-inline: auto;
+}
+
+.welcome-section-heading {
+  margin-bottom: 45px;
+}
+
+.welcome-category-grid {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.welcome-category-card,
+.welcome-category-card.large {
+  min-width: 0;
+}
+
+.welcome-cta {
+  padding-inline: var(--welcome-section-gutter);
+}
+
+.welcome-cta-content {
+  width: 100%;
+  max-width: var(--welcome-content-width);
+  margin-inline: auto;
+}
+
+.welcome-footer {
+  width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .welcome-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --welcome-section-gutter: 24px;
+  }
+
+  .welcome-navbar,
+  .welcome-footer {
+    padding-inline: var(--welcome-section-gutter);
+  }
+
+  .welcome-hero-content {
+    width: calc(100% - (2 * var(--welcome-section-gutter)));
+    margin-inline: auto;
+  }
+
+  .welcome-categories,
+  .welcome-cta {
+    padding-inline: var(--welcome-section-gutter);
+  }
+
+  .welcome-section-heading {
+    margin-bottom: 32px;
+  }
+
+  .welcome-category-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --welcome-section-gutter: 16px;
+  }
+
+  .welcome-navbar,
+  .welcome-footer {
+    padding-inline: var(--welcome-section-gutter);
+  }
+
+  .welcome-hero-content {
+    width: calc(100% - (2 * var(--welcome-section-gutter)));
+  }
+
+  .welcome-categories,
+  .welcome-cta {
+    padding-inline: var(--welcome-section-gutter);
+  }
+}
