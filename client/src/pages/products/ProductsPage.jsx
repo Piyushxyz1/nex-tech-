@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import { useState } from "react";
 import useProducts from "../../hooks/useProducts";
 import {
   ArrowRight,
@@ -9,17 +9,15 @@ import "./productPage.css";
 import ProductCard from "../../components/productCard/ProductCard";
 
 const ProductPage = () => {
-  const { products, loading, error } = useProducts();
+  const { products = [], loading, error } = useProducts();
 
   const [selectedCategory, setSelectedCategory] = useState("All Products");
 
-  // Get unique categories
   const categories = [
     "All Products",
     ...new Set(products.map((product) => product.category)),
   ];
 
-  // Filter products
   const filteredProducts =
     selectedCategory === "All Products"
       ? products
@@ -30,7 +28,6 @@ const ProductPage = () => {
   return (
     <section className="product-page" id="products">
 
-      {/* HEADER */}
       <div className="product-page-header">
         <div>
           <span className="product-eyebrow">
@@ -55,11 +52,11 @@ const ProductPage = () => {
         </div>
       </div>
 
-      {/* CATEGORY FILTER */}
       {!loading && !error && (
         <div className="product-categories">
           {categories.map((category) => (
             <button
+              type="button"
               key={category}
               className={
                 selectedCategory === category
@@ -74,7 +71,6 @@ const ProductPage = () => {
         </div>
       )}
 
-      {/* LOADING STATE */}
       {loading && (
         <div className="products-loading">
           <div className="products-spinner"></div>
@@ -82,7 +78,6 @@ const ProductPage = () => {
         </div>
       )}
 
-      {/* ERROR STATE */}
       {!loading && error && (
         <div className="no-products">
           <h3>Unable to load products</h3>
@@ -90,7 +85,6 @@ const ProductPage = () => {
         </div>
       )}
 
-      {/* PRODUCT GRID */}
       {!loading && !error && filteredProducts.length > 0 && (
         <div className="product-grid">
           {filteredProducts.map((product) => (
@@ -102,7 +96,6 @@ const ProductPage = () => {
         </div>
       )}
 
-      {/* NO PRODUCTS MESSAGE */}
       {!loading && !error && filteredProducts.length === 0 && (
         <div className="no-products">
           <h3>No products found</h3>
@@ -112,7 +105,6 @@ const ProductPage = () => {
         </div>
       )}
 
-      {/* BOTTOM CTA */}
       <div className="products-bottom">
         <div>
           <span className="products-bottom-icon">
@@ -130,6 +122,7 @@ const ProductPage = () => {
         </div>
 
         <button
+          type="button"
           onClick={() =>
             document
               .getElementById("products")
