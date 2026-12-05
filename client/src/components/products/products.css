@@ -2219,9 +2219,7 @@ img {
   }
 
 
-  /* =====================================================
-     ALIENWARE MOBILE
-  ===================================================== */
+
 
   .alienware-hero {
     height: auto;
@@ -2302,9 +2300,7 @@ img {
   }
 
 
-  /* =====================================================
-     INTRO
-  ===================================================== */
+
 
   .intro-section {
     padding:
@@ -2317,10 +2313,6 @@ img {
     letter-spacing: -2px;
   }
 
-
-  /* =====================================================
-     XPS
-  ===================================================== */
 
   .xps-section {
     width: 100%;
@@ -2433,9 +2425,6 @@ img {
   }
 
 
-  /* =====================================================
-     ACCESSORIES
-  ===================================================== */
 
   .accessories-section {
     padding-top: 4rem;
@@ -2522,10 +2511,6 @@ img {
     width: 20px;
   }
 
-
-  /* =====================================================
-     SPECIAL OFFER
-  ===================================================== */
 
   .special-offer-section {
     padding:
@@ -2916,5 +2901,107 @@ a:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: clip;
+}
+
+img,
+video {
+  max-width: 100%;
+}
+
+.page {
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+}
+
+/* Consistent desktop content alignment */
+.special-offer-section,
+.xps-section,
+.intro-section {
+  padding-inline: clamp(24px, 6vw, 96px);
+}
+
+.alienware-content {
+  width: min(100% - 48px, 1440px);
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.accessories-header {
+  padding-inline: clamp(24px, 6vw, 96px);
+}
+
+.accessories-header > div {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+/* The carousel is intentionally full-bleed. Use the actual
+   viewport container width without causing scrollbar overflow. */
+.accessory-slide {
+  flex-basis: 100%;
+  width: 100%;
+  min-width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .special-offer-section,
+  .xps-section,
+  .intro-section {
+    padding-inline: clamp(24px, 5vw, 56px);
+  }
+
+  .alienware-content {
+    width: calc(100% - 48px);
+  }
+}
+
+@media (max-width: 768px) {
+  .special-offer-section,
+  .xps-section,
+  .intro-section {
+    padding-inline: 22px;
+  }
+
+  .alienware-content {
+    width: calc(100% - 44px);
+  }
+
+  .accessories-header {
+    padding-inline: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .special-offer-section,
+  .xps-section,
+  .intro-section {
+    padding-inline: 16px;
+  }
+
+  .alienware-content {
+    width: calc(100% - 32px);
+  }
+
+  .accessories-header {
+    padding-inline: 16px;
   }
 }
