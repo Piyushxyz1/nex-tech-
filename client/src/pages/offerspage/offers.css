@@ -1653,3 +1653,57 @@ body {
     width: calc(100% - 32px);
   }
 }
+
+
+
+@media (max-width: 480px) {
+  .offers-grid {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 8px;
+  }
+
+  .offers-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .offer-product-wrapper {
+    flex: 0 0 42%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .offer-product-wrapper img {
+    max-width: 100%;
+    max-height: 125px;
+    object-fit: contain;
+  }
+
+  .offer-product-wrapper h2,
+  .offer-product-wrapper h3,
+  .offer-product-wrapper h4 {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .offer-product-wrapper p {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .offer-product-wrapper button {
+    font-size: 10px;
+    padding: 8px 10px;
+  }
+
+  .offer-discount {
+    top: 7px;
+    left: 7px;
+    padding: 5px 7px;
+    font-size: 8px;
+  }
+}
